@@ -1,0 +1,19 @@
+{
+  "name": "complock-mirror-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "types": "wrangler types",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "deploy:dry-run": "wrangler deploy --dry-run",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.10.3",
+    "typescript": "^5.8.2",
+    "vitest": "^4.1.0",
+    "wrangler": "^4.171.0"
+  }
+}

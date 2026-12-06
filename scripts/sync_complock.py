@@ -27,6 +27,8 @@ import zlib
 from pathlib import Path
 from typing import Any, Callable
 
+import vpk_patch
+
 SITE_ORIGIN = "https://deadlockconfig.com"
 USER_AGENT = "complock-mirror-sync"
 SCHEMA_VERSION = 1
@@ -776,6 +778,7 @@ def sync_mirror(
     repo_dir: Path,
     parts_dir: Path,
     mirror_repo: str,
+    patches_dir: Path | None = None,
     fetched_date: str | None = None,
     force_download: bool = False,
     force_release: bool = False,
@@ -795,6 +798,8 @@ def sync_mirror(
     today = fetched_date or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
     data_dir = repo_dir / "data"
     site_dir = repo_dir / "site"
+    active_patches_dir = patches_dir if patches_dir is not None else (repo_dir / "patches")
+    patches_active = vpk_patch.has_active_patches(active_patches_dir)
 
     prev_meta = _load_json_if_exists(data_dir / "meta.json")
     prev_manifest = _load_json_if_exists(data_dir / "manifest.json")
@@ -807,6 +812,7 @@ def sync_mirror(
     collected_parts = collect_pack_parts(pack_data)
     parts_unchanged = (
         not force_download
+        and not patches_active
         and prev_manifest is not None
         and prev_manifest.get("mirror_repo") == mirror_repo
         and _parts_match_previous(collected_parts, prev_manifest)
@@ -826,6 +832,17 @@ def sync_mirror(
 
         for filename, source_url in sorted(unique_downloads.items()):
             active_download(source_url, parts_dir / filename, MAX_PART_BYTES)
+
+        if patches_active:
+            pack_data, modified = vpk_patch.apply_pak_patches(
+                pack_data, parts_dir, active_patches_dir
+            )
+            if modified:
+                raw_pack_bytes = json.dumps(
+                    pack_data, separators=(",", ":"), ensure_ascii=False
+                ).encode("utf-8")
+                source_sha256 = sha256_hex(raw_pack_bytes)
+                collected_parts = collect_pack_parts(pack_data)
 
         piece_digests: list[tuple[str, str]] = []
         verified_parts: list[dict[str, Any]] = []
@@ -1101,6 +1118,7 @@ def main(argv: list[str] | None = None) -> int:
     sync_p.add_argument("--repo-dir", default=".")
     sync_p.add_argument("--parts-dir", required=True)
     sync_p.add_argument("--mirror-repo", default="luxus/complock-mirror")
+    sync_p.add_argument("--patches-dir")
     sync_p.add_argument("--fetched-date")
     sync_p.add_argument("--force-download", action="store_true")
     sync_p.add_argument("--force-release", action="store_true")
@@ -1117,6 +1135,7 @@ def main(argv: list[str] | None = None) -> int:
                 repo_dir=Path(args.repo_dir).resolve(),
                 parts_dir=Path(args.parts_dir).resolve(),
                 mirror_repo=args.mirror_repo,
+                patches_dir=Path(args.patches_dir).resolve() if args.patches_dir else None,
                 fetched_date=args.fetched_date,
                 force_download=args.force_download,
                 force_release=args.force_release,
@@ -1132,7 +1151,7 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(res, indent=2))
         else:
             parser.error(f"Unknown command: {args.cmd}")
-    except (SyncError, OSError, json.JSONDecodeError, UnicodeDecodeError) as err:
+    except (SyncError, vpk_patch.VpkPatchError, OSError, json.JSONDecodeError, UnicodeDecodeError) as err:
         print(f"error: {err}", file=sys.stderr)
         return 1
     return 0

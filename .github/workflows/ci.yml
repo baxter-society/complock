@@ -23,3 +23,25 @@ jobs:
           else
             echo "No mirrored data/site directory yet; skipping verify."
           fi
+
+  worker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Typecheck Worker
+        run: npm run typecheck
+      - name: Run Worker runtime tests
+        run: npm test
+      - name: Dry-run Worker deploy
+        run: npm run deploy:dry-run
