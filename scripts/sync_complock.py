@@ -66,6 +66,10 @@ _CF_EMAIL_SCRIPT_RE = re.compile(
     r'<script\b[^>]*\bsrc=["\']/cdn-cgi/scripts/[^"\']*["\'][^>]*>\s*</script>',
     re.DOTALL | re.IGNORECASE,
 )
+_CF_BEACON_SCRIPT_RE = re.compile(
+    r'<script\b[^>]*\bsrc=["\']https?://static\.cloudflareinsights\.com/[^"\']*["\'][^>]*>\s*</script>\s*',
+    re.DOTALL | re.IGNORECASE,
+)
 _HTML_ATTR_RE = re.compile(
     r"""(?:href|src|poster|data-src)\s*=\s*["']([^"'#]+)(?:#[^"']*)?["']""",
     re.IGNORECASE,
@@ -183,6 +187,7 @@ def normalize_html(html_text: str) -> str:
     out = _CF_EMAIL_ANCHOR_RE.sub(replace_anchor, html_text)
     out = _CF_EMAIL_SPAN_RE.sub(replace_span, out)
     out = _CF_EMAIL_SCRIPT_RE.sub("", out)
+    out = _CF_BEACON_SCRIPT_RE.sub("", out)
     return out
 
 

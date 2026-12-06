@@ -59,6 +59,15 @@ class TestCloudflareNormalization(unittest.TestCase):
         out = sc.normalize_html(f'<span data-cfemail="{k}" class="__cf_email__">[email protected]</span>')
         self.assertEqual(out, "a&amp;b@example.com")
 
+    def test_cf_beacon_script_is_stripped(self) -> None:
+        html_with_beacon = (
+            "<footer>ok</footer>\n"
+            '<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v123" '
+            'data-cf-beacon=\'{"token":"abc"}\' crossorigin="anonymous"></script>\n'
+            "</body>"
+        )
+        self.assertEqual(sc.normalize_html(html_with_beacon), "<footer>ok</footer>\n</body>")
+
 
 class TestUrlAndPartVerification(unittest.TestCase):
     def test_url_sha_prefix(self) -> None:
