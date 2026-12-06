@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Changelog · CompLock</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="deadlockconfig.com">
+<meta property="og:url" content="https://deadlockconfig.com/docs/changelog/">
+<meta property="og:title" content="Changelog · CompLock">
+<meta property="og:description" content="CompLock changes by release, newest first.">
+<meta property="og:image" content="https://deadlockconfig.com/og.png?v=833017af88">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CompLock: +61.2% average FPS and +56.5% 1% low FPS over vanilla (507 vs 315, 237 vs 151), next to a team fight with the HUD++ HUD.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://deadlockconfig.com/docs/changelog/">
+<meta name="description" content="CompLock changes by release, newest first.">
+<meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F1F1EE" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/favicon.svg?v=547152b3bf" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=539dfde60b">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-mono-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css?v=194df0b9e2">
+<link rel="stylesheet" href="/style.css?v=0808e5dc5b">
+<link rel="stylesheet" href="/docs/pack/pack.css?v=805e01c913">
+<script>(function (r) { r.classList.add("js"); addEventListener("pageswap", function (e) { if (e.viewTransition) r.classList.add("vt-out"); }); addEventListener("pagereveal", function (e) { r.classList.remove("vt-out"); if (!e.viewTransition) return; r.classList.add("vt-in"); var done = function () { r.classList.remove("vt-in"); }; e.viewTransition.finished.then(done, done); }); })(document.documentElement);</script>
+<script src="/docs/js/nav.js?v=f2ad1c9041" defer></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:"denied",wait_for_update:500,region:["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE","IS","LI","NO","GB","CH"]});gtag("js",new Date());gtag("config","G-R32MVT9KME")</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-R32MVT9KME"></script>
+<meta name="google-adsense-account" content="ca-pub-2620749745543396">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2620749745543396" crossorigin="anonymous"></script>
+</head>
+<body class="changelog">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar has-nav">
+  <div class="topbar-inner">
+    <a class="brand" href="/"><span>deadlockconfig.com</span></a>
+    <nav class="toc" aria-label="Site">
+
+<a href="/docs/hpbars/">HP Bar Builder</a>
+<a href="/docs/hitsound/">Hitsound Builder</a>
+<a href="/docs/benchmarks/">Benchmarks</a>
+<a href="/docs/cvars/">CVAR Index</a>
+<a class="nav-cl" href="/docs/changelog/" aria-current="page">Changelog</a>
+    </nav>
+    <div class="topbar-actions">
+    <a class="topbar-cta topbar-support" href="https://ko-fi.com/deadlockconfig" rel="noopener" aria-label="Support us on Ko-fi"><svg class="kofi-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h12v4.5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10.5h1.25a2.75 2.75 0 0 1 0 5.5H15.4M8 3.5v2.5M12 3.5v2.5"/></svg><span>Support us</span></a>
+    <a class="topbar-cta" href="https://discord.gg/3XtAKEGwvm" rel="noopener" aria-label="Discord"><svg class="discord-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.182 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg><span>Discord</span></a>
+    </div>
+  </div>
+</header>
+<main id="content" class="page">
+
+<div id="top" class="pk-section-head cl-head"><h1>Changelog</h1><p>CompLock changes by release, newest first. FPS numbers: each change against the previous version.</p></div>
+
+<section class="cl" aria-label="Releases">
+<ol class="cl-rels">
+<li class="cl-rel latest" id="cl-2026-11-26">
+<div class="cl-when"><time datetime="2026-11-26">26 Nov 2026</time><span class="cl-latest">Latest</span></div>
+<div class="cl-body">
+<h2>Hotfix: game build 6871</h2>
+<p class="cl-sum">HUD++ and jcStani&#x27;s HP Bars updated for game build 6871: the zipline boost icon, the Rejuvenator timer and the Low Health label.</p>
+<article class="cl-change" id="cl-2026-11-26-hud">
+<header><div><p class="cl-mod">HUD++</p><h3>Game build 6871</h3></div></header>
+<p class="cl-lead">Build 6871&#x27;s changes to the files HUD++ replaces: the zipline boost icon, the Rejuvenator timer on the top bar, the crosshair during an attack delay, Baba&#x27;s lock-on and the Spiritual Overflow icon.</p>
+<ul class="pk-points">
+<li><code>#ZiplineBoostIcon</code> in the HUD layout, also shown with the scoreboard open (<code>gScoreboardOpen</code>).</li>
+<li>Top bar: the game&#x27;s Rejuvenator timer (<code>.rejuvTimerLabel</code>), one per team under its charges, in yellow; HUD++&#x27;s own buff timer (<code>#HMBuffTimer</code>) removed.</li>
+<li>Crosshair shown while shooting during an attack delay (<code>.attack_delayed.shoot</code>).</li>
+<li>Baba&#x27;s ult lock-on: yellow with no line of sight (<code>lockon_no_los</code>) and its &quot;No Line of Sight&quot; label.</li>
+<li>Spiritual Overflow buildup: <code>magic_overflow_psd</code> icon.</li>
+<li>In all three damage number versions of HUD++.</li>
+</ul>
+</article>
+<article class="cl-change" id="cl-2026-11-26-hpbars">
+<header><div><p class="cl-mod">jcStani&#x27;s HP Bars</p><h3>Game build 6871</h3></div></header>
+<p class="cl-lead">Built on build 6871&#x27;s bar stylesheet: the Low Health label replaces the Assassinate text under <code>health_low_target</code>.</p>
+<ul class="pk-points">
+<li>Build 6871&#x27;s <code>unit_status_v2</code> stylesheet plus jcStani&#x27;s rules, unchanged.</li>
+<li><code>#AssassinateIndicator</code>: <code>.LowHealthTargetLabel</code> collapsed, shown in place of <code>.AssassinateLabel</code> under <code>health_low_target</code>.</li>
+<li>HP Bar Builder styles start from the new stylesheet.</li>
+</ul>
+</article>
+</div>
+</li>
+<li class="cl-rel" id="cl-2026-11-24">
+<div class="cl-when"><time datetime="2026-11-24">24 Nov 2026</time></div>
+<div class="cl-body">
+<h2>Hotfix: HUD++ soul bag icons</h2>
+<p class="cl-sum">HUD++: the minimap&#x27;s soul bag icons show again on game build 6866.</p>
+<ul class="cl-lines">
+<li id="cl-2026-11-24-hud"><b>HUD++</b> The minimap&#x27;s soul bag icons show again: <code>.map_button.gold_spawn</code> has <code>opacity: 1</code>, as in build 6866&#x27;s minimap stylesheet.</li>
+</ul>
+</div>
+</li>
+<li class="cl-rel" id="cl-2026-11-23">
+<div class="cl-when"><time datetime="2026-11-23">23 Nov 2026</time></div>
+<div class="cl-body">
+<h2>HP Bars: Assassinate text</h2>
+<p class="cl-sum">jcStani&#x27;s HP Bars show the Assassinate text over the bar and hide the kill streak flame. The HP Bar Builder sets both. Particle Pruning: Seven&#x27;s Lightning Ball restored.</p>
+<ul class="cl-lines">
+<li id="cl-2026-11-23-hpbars"><b>jcStani&#x27;s HP Bars</b> The Assassinate text shows again, 7 px, over the bar&#x27;s right end. The kill streak flame is hidden.</li>
+<li id="cl-2026-11-23-particles"><b>Particle Pruning</b> Seven&#x27;s Lightning Ball is back to its stock look.</li>
+</ul>
+</div>
+</li>
+<li class="cl-rel" id="cl-2026-11-22">
+<div class="cl-when"><time datetime="2026-11-22">22 Nov 2026</time></div>
+<div class="cl-body">
+<h2>Ragdolls on by default</h2>
+<p class="cl-sum">gameinfo.gi: <code>cl_disable_ragdolls</code> back at the game&#x27;s default. Ragdolls off is an option you pick.</p>
+<ul class="cl-lines">
+<li id="cl-2026-11-22-ragdolls"><b>Ragdolls off</b> gameinfo.gi has the <code>cl_disable_ragdolls true</code> line commented out, so the game&#x27;s default applies. Ragdolls off uncomments it.</li>
+<li id="cl-2026-11-22-hud"><b>HUD++</b> Empty and locked item grid slots are light boxes; the lock icon is at 50% opacity (was 15%).</li>
+</ul>
+</div>
+</li>
+<li class="cl-rel" id="cl-2026-11-21">
+<div class="cl-when"><time datetime="2026-11-21">21 Nov 2026</time></div>
+<div class="cl-body">
+<h2>Ability bar styles</h2>
+<p class="cl-sum">HUD++: Classic and Detailed ability bars are back alongside Minimal. Ult Status on minimap icons.</p>
+<ul class="cl-lines">
+<li id="cl-2026-11-21-hud"><b>HUD++</b> Classic and Detailed are back alongside Minimal. Minimal is 21% larger. Ult Status toggle for minimap icons added.</li>
+</ul>
+</div>
+</li>
+<li class="cl-rel" id="cl-2026-11-20">
+<div class="cl-when"><time datetime="2026-11-20">20 Nov 2026</time></div>
+<div class="cl-body">
+<h2>HUD++ settings panel and crosshair editor</h2>
+<p class="cl-sum">HUD++: settings panel rebuilt, crosshair edited on the real crosshair, Hero Health on the minimap, minimap repaint at 60 Hz, Minimal ability bars. Cloth simulation off: Shiv&#x27;s reliquary removed.</p>
+<ul class="cl-lines">
+<li id="cl-2026-11-20-hud"><b>HUD++</b> Settings panel in three tabs. The crosshair is edited on the real crosshair. Hit flash and Hit marker lines can both be on. Cooldown numbers follow the game&#x27;s own.</li>
+<li><b>HUD++</b> New: Hero Health, a health bar on other heroes&#x27; minimap icons. Minimap repaint at 60 Hz. Ability Bars are Minimal only.</li>
+<li id="cl-2026-11-20-cloth"><b>Cloth simulation off</b> Shiv&#x27;s reliquary and its gem removed; with the simulation off it hung stiffly.</li>
+<li id="cl-2026-11-20-hpbars"><b>jcStani&#x27;s HP Bars</b> New style: blue for allies, yellow for enemies, the HP number above enemy bars.</li>
+<li id="cl-2026-11-20-ragdolls"><b>Ragdolls off</b> <code>cl_disable_ragdolls true</code>, now a switch: on by default, off writes <code>cl_disable_ragdolls false</code>.</li>
+</ul>
+</div>
+</li>
+<li class="cl-rel" id="cl-2026-11-19">
+<div class="cl-when"><time datetime="2026-11-19">19 Nov 2026</time></div>
+<div class="cl-body">
+<h2>Ability bars and effect fixes</h2>
+<p class="cl-sum">HUD++: Ability Bars in two styles, 14 crosshair styles, Testing Tools in the hideout. Particle Pruning: trooper effects removed, Viscous, Baba, Paradox and Rem effects restored. gameinfo.gi: trooper outlines on.</p>
+<ul class="cl-lines">
+<li id="cl-2026-11-19-hud"><b>HUD++</b> Ability Bars: one on/off switch with a Bar Style choice under it, Detailed or Minimal.</li>
+<li id="cl-2026-11-19-particles"><b>Particle Pruning</b> Lane trooper effects removed. Viscous, Baba, Paradox and Rem effects restored.</li>
+<li id="cl-2026-11-19-gameinfo"><b>gameinfo.gi</b> <code>citadel_trooper_outline_enabled 1</code>.</li>
+</ul>
+</div>
+</li>
+<li class="cl-rel" id="cl-2026-11-18">
+<div class="cl-when"><time datetime="2026-11-18">18 Nov 2026</time></div>
+<div class="cl-body">
+<h2>Performance update</h2>
+<p class="cl-sum">HUD++: 30 Hz block repaint, stat panel on demand. Particle Pruning: 1,708 layers emptied. gameinfo.gi: camera trace spray off, full-sort batch threshold 80. New option: health tick lines off.</p>
+<ul class="cl-lines">
+<li id="cl-2026-11-18-hud"><b>HUD++</b> Top bar, lower HUD and minimap are painted at 30 Hz and shown from a cached image between repaints.</li>
+<li><b>HUD++</b> <code>CitadelHudActivePlayerStats</code> exists only while the shop, scoreboard or detail view is open.</li>
+<li id="cl-2026-11-18-particles"><b>Particle Pruning</b> Hand-reviewed layer list: 1,708 layers emptied.</li>
+<li id="cl-2026-11-18-gameinfo"><b>gameinfo.gi</b> <code>citadel_camera_soft_collision 0</code>, <code>citadel_camera_soft_collision_multi_thread 0</code>.</li>
+<li><b>gameinfo.gi</b> <code>sc_layer_batch_threshold_fullsort</code> 20 to 80.</li>
+<li id="cl-2026-11-18-ticklines"><b>Health tick lines off</b> <code>citadel_unit_status_breakpoint_line_small_amt 1000000</code>. Off by default; for custom HP bars.</li>
+</ul>
+</div>
+</li>
+<li class="cl-rel" id="cl-2026-11-15">
+<div class="cl-when"><time datetime="2026-11-15">15 Nov 2026</time></div>
+<div class="cl-body">
+<h2>HUD++ quality of life</h2>
+<ul class="cl-lines">
+<li id="cl-2026-11-15-hud"><b>HUD++</b> Soul difference in every game language. Hide Stats Always toggle. Purchase popups as two larger tiles. Bridge timers on the game clock. Ult numbers in Street Brawl and the hideout.</li>
+</ul>
+</div>
+</li>
+<li class="cl-rel" id="cl-2026-11-14">
+<div class="cl-when"><time datetime="2026-11-14">14 Nov 2026</time></div>
+<div class="cl-body">
+<h2>Particle Pruning fixes</h2>
+<ul class="cl-lines">
+<li id="cl-2026-11-14-particles"><b>Particle Pruning</b> Paradox Time Wall, <code>street_steam_02</code> and <code>03</code> and the heavy melee charge effects: stock.</li>
+</ul>
+</div>
+</li>
+<li class="cl-rel" id="cl-2026-11-13">
+<div class="cl-when"><time datetime="2026-11-13">13 Nov 2026</time></div>
+<div class="cl-body">
+<h2>HUD++ toggles</h2>
+<ul class="cl-lines">
+<li id="cl-2026-11-13-hud"><b>HUD++</b> Purchase Popups and Active Items In Passive Row toggles. Fortitude, Lucky Shot, Kinetic Dash and Split Shot hidden from the passive row.</li>
+</ul>
+</div>
+</li>
+<li class="cl-rel" id="cl-2026-11-11">
+<div class="cl-when"><time datetime="2026-11-11">11 Nov 2026</time></div>
+<div class="cl-body">
+<h2>Physics and cloth cards</h2>
+<ul class="cl-lines">
+<li id="cl-2026-11-11-gameinfo"><b>gameinfo.gi</b> Physics on, ragdolls off.</li>
+<li id="cl-2026-11-11-hud"><b>HUD++</b> Classic Ability Bars and Player Names toggles. Top bar: no world blur, no kill streak particles.</li>
+<li id="cl-2026-11-11-lowdetailmap"><b>Low detail map</b> Slum cloth cards and scaffolding veils static.</li>
+</ul>
+</div>
+</li>
+<li class="cl-rel" id="cl-2026-11-08">
+<div class="cl-when"><time datetime="2026-11-08">8 Nov 2026</time></div>
+<div class="cl-body">
+<h2>Pack Builder</h2>
+<ul class="cl-lines">
+<li id="cl-2026-11-08-soundcap"><b>Sound stack update cap</b> Per-sound update interval randomized to 15-17 ms, spreading the work across frames.</li>
+<li id="cl-2026-11-08-particles"><b>Particle Pruning</b> <code>m_flMinimumTimeStep</code> on always-on decoration: 30 Hz; soul orbs and trooper health bars 60 Hz.</li>
+<li id="cl-2026-11-08-hud"><b>HUD++</b> Vanilla, cumulative and hidden damage number builds.</li>
+<li id="cl-2026-11-08-cloth"><b>Cloth simulation off</b> <code>cloth_update false</code>; coats, capes, skirts and dresses removed from the 17 heroes that have them.</li>
+</ul>
+</div>
+</li>
+<li class="cl-rel" id="cl-2026-11-04">
+<div class="cl-when"><time datetime="2026-11-04">4 Nov 2026</time></div>
+<div class="cl-body">
+<h2>Map mods split</h2>
+<ul class="cl-lines">
+<li id="cl-2026-11-04-brighterlighting"><b>Brighter lighting</b> Split from Low detail map into its own pak.</li>
+<li id="cl-2026-11-04-hud"><b>HUD++</b> Settings panel and custom crosshair.</li>
+</ul>
+</div>
+</li>
+<li class="cl-rel" id="cl-2026-10-31">
+<div class="cl-when"><time datetime="2026-10-31">31 Oct 2026</time></div>
+<div class="cl-body">
+<h2>First pack</h2>
+<ul class="cl-lines">
+<li id="cl-2026-10-31-hpbars"><b>jcStani&#x27;s HP Bars</b> Flat hero health bars, stamina as dots.</li>
+</ul>
+</div>
+</li>
+</ol>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-about">
+      <a class="brand" href="/"><span>deadlockconfig.com</span></a>
+      <p>Competitive and performance focused Deadlock mods and gameinfo by jcStani and HoppCX.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Pages">
+
+<a href="/docs/hpbars/">HP Bar Builder</a>
+<a href="/docs/hitsound/">Hitsound Builder</a>
+<a href="/docs/benchmarks/">Benchmarks</a>
+<a href="/docs/cvars/">CVAR Index</a>
+<a href="/docs/changelog/" aria-current="page">Changelog</a>
+<a href="/docs/guide/">Install guide</a>
+<a href="/docs/about/">About</a>
+<a href="https://discord.gg/3XtAKEGwvm" rel="noopener">Discord</a>
+<a href="https://ko-fi.com/deadlockconfig" rel="noopener">Ko-fi</a>
+<a href="/docs/privacy/">Privacy</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run unit tests
+        run: python3 -m unittest discover -s scripts -p 'test_*.py' -v
+      - name: Verify mirrored data and site tree
+        run: |
+          if [ -d data ] && [ -d site ]; then
+            python3 scripts/sync_complock.py verify --repo-dir .
+          else
+            echo "No mirrored data/site directory yet; skipping verify."
+          fi

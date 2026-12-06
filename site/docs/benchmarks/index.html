@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Benchmarks · CompLock</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="deadlockconfig.com">
+<meta property="og:url" content="https://deadlockconfig.com/docs/benchmarks/">
+<meta property="og:title" content="Benchmarks · CompLock">
+<meta property="og:description" content="CompLock against the vanilla game and every mod on its own. Deadlock build 6861.">
+<meta property="og:image" content="https://deadlockconfig.com/og.png?v=833017af88">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CompLock: +61.2% average FPS and +56.5% 1% low FPS over vanilla (507 vs 315, 237 vs 151), next to a team fight with the HUD++ HUD.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://deadlockconfig.com/docs/benchmarks/">
+<meta name="description" content="CompLock against the vanilla game and every mod on its own. Deadlock build 6861.">
+<meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F1F1EE" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/favicon.svg?v=547152b3bf" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=539dfde60b">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-mono-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css?v=194df0b9e2">
+<link rel="stylesheet" href="/style.css?v=0808e5dc5b">
+<link rel="stylesheet" href="bench.css?v=03cf2dc157">
+<script>(function (r) { r.classList.add("js"); addEventListener("pageswap", function (e) { if (e.viewTransition) r.classList.add("vt-out"); }); addEventListener("pagereveal", function (e) { r.classList.remove("vt-out"); if (!e.viewTransition) return; r.classList.add("vt-in"); var done = function () { r.classList.remove("vt-in"); }; e.viewTransition.finished.then(done, done); }); })(document.documentElement);</script>
+<script src="/docs/js/nav.js?v=f2ad1c9041" defer></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:"denied",wait_for_update:500,region:["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE","IS","LI","NO","GB","CH"]});gtag("js",new Date());gtag("config","G-R32MVT9KME")</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-R32MVT9KME"></script>
+<meta name="google-adsense-account" content="ca-pub-2620749745543396">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2620749745543396" crossorigin="anonymous"></script>
+</head>
+<body class="bench">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar has-nav">
+  <div class="topbar-inner">
+    <a class="brand" href="/"><span>deadlockconfig.com</span></a>
+    <nav class="toc" aria-label="Site">
+
+<a href="/docs/hpbars/">HP Bar Builder</a>
+<a href="/docs/hitsound/">Hitsound Builder</a>
+<a href="/docs/benchmarks/" aria-current="page">Benchmarks</a>
+<a href="/docs/cvars/">CVAR Index</a>
+<a class="nav-cl" href="/docs/changelog/">Changelog</a>
+    </nav>
+    <div class="topbar-actions">
+    <a class="topbar-cta topbar-support" href="https://ko-fi.com/deadlockconfig" rel="noopener" aria-label="Support us on Ko-fi"><svg class="kofi-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h12v4.5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10.5h1.25a2.75 2.75 0 0 1 0 5.5H15.4M8 3.5v2.5M12 3.5v2.5"/></svg><span>Support us</span></a>
+    <a class="topbar-cta" href="https://discord.gg/3XtAKEGwvm" rel="noopener" aria-label="Discord"><svg class="discord-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.182 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg><span>Discord</span></a>
+    </div>
+  </div>
+</header>
+<main id="content" class="page">
+
+<header id="top" class="card hero doc-hero bench-hero">
+<div class="bh-intro">
+<h1>Benchmarks</h1>
+<p class="lede">CompLock against the vanilla game and every mod on its own.</p>
+<dl class="specs"><div><dt>Build</dt><dd>6861</dd></div><div><dt>Date</dt><dd>2026-11-16</dd></div><div><dt>CPU</dt><dd>Ryzen 7 9800X3D</dd></div><div><dt>GPU</dt><dd>Radeon RX 9070</dd></div><div><dt>Resolution</dt><dd>2560×1440</dd></div><div><dt>Settings</dt><dd>Low</dd></div><div><dt>Renderer</dt><dd>Vulkan</dd></div><div><dt>OS</dt><dd>Linux</dd></div></dl>
+</div>
+<div class="bh-main">
+<div class="headline">
+<div class="hl-nums"><div class="hl-num"><span class="hl-label">average FPS</span><b>+61.2%</b><small>± 1.1</small><span class="hl-ft"><span>314.7 → 507.0 FPS</span><span>3.18 → 1.97 ms</span></span></div><div class="hl-num"><span class="hl-label">1% low FPS</span><b>+56.5%</b><small>± 1.2</small><span class="hl-ft"><span>151.3 → 237.2 FPS</span><span>6.61 → 4.22 ms</span></span></div></div>
+<div class="hl-chart"><div class="hl-row van"><span class="who">Vanilla</span><span class="hl-track" tabindex="0" data-tip="{&quot;title&quot;: &quot;Vanilla&quot;, &quot;rows&quot;: [[&quot;314.7&quot;, &quot;average FPS&quot;], [&quot;151.3&quot;, &quot;1% low FPS&quot;], [&quot;3.18 ms&quot;, &quot;average frame time&quot;], [&quot;6.61 ms&quot;, &quot;1% low frame time&quot;]]}"><i class="avg" style="width:52.450%"></i><i class="low" style="width:25.217%"><em>151</em></i><b style="left:52.450%">315</b></span></div><div class="hl-row cl"><span class="who">CompLock</span><span class="hl-track" tabindex="0" data-tip="{&quot;title&quot;: &quot;CompLock&quot;, &quot;rows&quot;: [[&quot;507.0&quot;, &quot;average FPS&quot;], [&quot;237.2&quot;, &quot;1% low FPS&quot;], [&quot;1.97 ms&quot;, &quot;average frame time&quot;], [&quot;4.22 ms&quot;, &quot;1% low frame time&quot;]]}"><i class="avg" style="width:84.500%"></i><i class="low" style="width:39.533%"><em>237</em></i><b style="left:84.500%">507</b></span></div><div class="hl-row"><span></span><span class="hl-axis"><span style="left:0.000%">0</span><span class="minor" style="left:16.667%">100</span><span style="left:33.333%">200</span><span class="minor" style="left:50.000%">300</span><span style="left:66.667%">400</span><span class="minor" style="left:83.333%">500</span><span style="left:100.000%">600<i>FPS</i></span></span></div></div>
+<div class="legend"><span><i class="low"></i>1% low</span><span><i class="avg"></i>Average</span></div>
+</div>
+<div class="chart" style="--ticks:6;--zero:0%;--vcols:2">
+<div class="row head" aria-hidden="true"><span class="name"></span><span class="plot axis"><span style="left:0%">0</span><span class="minor" style="left:16.67%">5</span><span style="left:33.33%">10</span><span class="minor" style="left:50%">15</span><span style="left:66.67%">20</span><span class="minor" style="left:83.33%">25</span><span style="left:100%">30%</span></span><span class="v">Avg</span><span class="v">1% low</span></div>
+<div class="row up" tabindex="0" data-tip="{&quot;title&quot;: &quot;CompLock&#x27;s gameinfo.gi&quot;, &quot;rows&quot;: [[&quot;+16.3% ± 1.1&quot;, &quot;average FPS change&quot;], [&quot;+14.3% ± 1.2&quot;, &quot;1% low FPS change&quot;], [&quot;314.7 → 365.6&quot;, &quot;average FPS&quot;], [&quot;151.3 → 172.9&quot;, &quot;1% low FPS&quot;], [&quot;3.18 → 2.74 ms&quot;, &quot;average frame time&quot;]]}"><span class="name">CompLock&#x27;s gameinfo.gi <small>instead of the stock one</small></span><span class="plot" aria-hidden="true"><i class="bar" style="left:0.00%;width:54.27%"></i><b class="ci" style="left:50.53%;width:7.47%"></b></span><span class="v">+16.3%</span><span class="v">+14.3%</span></div>
+<div class="row up" tabindex="0" data-tip="{&quot;title&quot;: &quot;HUD++&quot;, &quot;rows&quot;: [[&quot;+7.9% ± 1.1&quot;, &quot;average FPS change&quot;], [&quot;+8.1% ± 1.2&quot;, &quot;1% low FPS change&quot;], [&quot;365.6 → 394.5&quot;, &quot;average FPS&quot;], [&quot;172.9 → 186.7&quot;, &quot;1% low FPS&quot;], [&quot;2.74 → 2.53 ms&quot;, &quot;average frame time&quot;]]}"><span class="name">HUD++ <small>instead of the stock HUD</small></span><span class="plot" aria-hidden="true"><i class="bar" style="left:0.00%;width:26.43%"></i><b class="ci" style="left:22.70%;width:7.47%"></b></span><span class="v">+7.9%</span><span class="v">+8.1%</span></div>
+<div class="row up" tabindex="0" data-tip="{&quot;title&quot;: &quot;Every option&quot;, &quot;rows&quot;: [[&quot;+28.5% ± 1.1&quot;, &quot;average FPS change&quot;], [&quot;+26.8% ± 1.2&quot;, &quot;1% low FPS change&quot;], [&quot;394.5 → 507.0&quot;, &quot;average FPS&quot;], [&quot;186.7 → 237.2&quot;, &quot;1% low FPS&quot;], [&quot;2.53 → 1.97 ms&quot;, &quot;average frame time&quot;]]}"><span class="name">Every option <small>added to HUD++ and gameinfo.gi</small></span><span class="plot" aria-hidden="true"><i class="bar" style="left:0.00%;width:94.90%"></i><b class="ci" style="left:91.17%;width:7.47%"></b></span><span class="v">+28.5%</span><span class="v">+26.8%</span></div>
+</div>
+<div class="legend"><span><i class="up"></i>Measurable gain</span><span><i class="ci"></i>95% interval</span></div>
+<details class="numbers">
+<summary>All numbers</summary>
+<div class="table-wrap">
+<table class="sortable">
+<thead><tr><th scope="col">Setup</th><th class="num" scope="col">Avg change</th><th class="num" scope="col">1% low change</th><th class="num" scope="col">Avg FPS</th><th class="num" scope="col">1% low FPS</th></tr></thead>
+<tbody>
+<tr><td>CompLock&#x27;s gameinfo.gi <small>instead of the stock one</small></td><td class="num" data-v="16.2800">+16.3% ± 1.1</td><td class="num" data-v="14.3000">+14.3% ± 1.2</td><td class="num" data-v="365.6000">365.6</td><td class="num" data-v="172.9000">172.9</td></tr>
+<tr><td>HUD++ <small>instead of the stock HUD</small></td><td class="num" data-v="7.9300">+7.9% ± 1.1</td><td class="num" data-v="8.0500">+8.1% ± 1.2</td><td class="num" data-v="394.5000">394.5</td><td class="num" data-v="186.7000">186.7</td></tr>
+<tr><td>Every option <small>added to HUD++ and gameinfo.gi</small></td><td class="num" data-v="28.4700">+28.5% ± 1.1</td><td class="num" data-v="26.7600">+26.8% ± 1.2</td><td class="num" data-v="507.0000">507.0</td><td class="num" data-v="237.2000">237.2</td></tr>
+</tbody>
+</table>
+</div>
+</details>
+</div>
+</header>
+
+<section class="card" id="mods" aria-labelledby="mods-h">
+<h2 id="mods-h">Mods</h2>
+<div class="chart" style="--ticks:6;--zero:0%;--vcols:2">
+<div class="row head" aria-hidden="true"><span class="name"></span><span class="plot axis"><span style="left:0%">0</span><span class="minor" style="left:16.67%">2</span><span style="left:33.33%">4</span><span class="minor" style="left:50%">6</span><span style="left:66.67%">8</span><span class="minor" style="left:83.33%">10</span><span style="left:100%">12%</span></span><span class="v">Avg</span><span class="v">1% low</span></div>
+<div class="row up" tabindex="0" data-tip="{&quot;title&quot;: &quot;Sound stack update cap&quot;, &quot;rows&quot;: [[&quot;+9.7% ± 1.1&quot;, &quot;average FPS change&quot;], [&quot;+11.1% ± 1.2&quot;, &quot;1% low FPS change&quot;], [&quot;394.5 → 432.9&quot;, &quot;average FPS&quot;], [&quot;186.7 → 207.7&quot;, &quot;1% low FPS&quot;], [&quot;2.53 → 2.31 ms&quot;, &quot;average frame time&quot;], [&quot;225 µs&quot;, &quot;less time per frame&quot;], [&quot;soundcap.vpk&quot;, &quot;file&quot;]]}"><span class="name">Sound stack update cap</span><span class="plot" aria-hidden="true"><i class="bar" style="left:0.00%;width:80.50%"></i><b class="ci" style="left:71.17%;width:18.67%"></b></span><span class="v">+9.7%</span><span class="v">+11.1%</span></div>
+<div class="row up" tabindex="0" data-tip="{&quot;title&quot;: &quot;Particle Pruning, reduced tracers and hit effects&quot;, &quot;rows&quot;: [[&quot;+9.3% ± 1.1&quot;, &quot;average FPS change&quot;], [&quot;+6.3% ± 1.2&quot;, &quot;1% low FPS change&quot;], [&quot;394.5 → 431.1&quot;, &quot;average FPS&quot;], [&quot;186.7 → 198.6&quot;, &quot;1% low FPS&quot;], [&quot;2.53 → 2.32 ms&quot;, &quot;average frame time&quot;], [&quot;215 µs&quot;, &quot;less time per frame&quot;], [&quot;particlepruning.vpk&quot;, &quot;file&quot;]]}"><span class="name">Particle Pruning <small>reduced tracers and hit effects</small></span><span class="plot" aria-hidden="true"><i class="bar" style="left:0.00%;width:77.25%"></i><b class="ci" style="left:67.92%;width:18.67%"></b></span><span class="v">+9.3%</span><span class="v">+6.3%</span></div>
+<div class="row up" tabindex="0" data-tip="{&quot;title&quot;: &quot;HUD++, instead of the stock HUD&quot;, &quot;rows&quot;: [[&quot;+7.9% ± 1.1&quot;, &quot;average FPS change&quot;], [&quot;+8.1% ± 1.2&quot;, &quot;1% low FPS change&quot;], [&quot;365.6 → 394.5&quot;, &quot;average FPS&quot;], [&quot;172.9 → 186.7&quot;, &quot;1% low FPS&quot;], [&quot;2.74 → 2.53 ms&quot;, &quot;average frame time&quot;], [&quot;200 µs&quot;, &quot;less time per frame&quot;], [&quot;hud.vpk&quot;, &quot;file&quot;]]}"><span class="name">HUD++ <small>instead of the stock HUD</small></span><span class="plot" aria-hidden="true"><i class="bar" style="left:0.00%;width:66.08%"></i><b class="ci" style="left:56.75%;width:18.67%"></b></span><span class="v">+7.9%</span><span class="v">+8.1%</span></div>
+<div class="row up" tabindex="0" data-tip="{&quot;title&quot;: &quot;Particle Pruning, stock tracers&quot;, &quot;rows&quot;: [[&quot;+7.7% ± 1.1&quot;, &quot;average FPS change&quot;], [&quot;+5.1% ± 1.2&quot;, &quot;1% low FPS change&quot;], [&quot;394.5 → 424.9&quot;, &quot;average FPS&quot;], [&quot;186.7 → 196.5&quot;, &quot;1% low FPS&quot;], [&quot;2.53 → 2.35 ms&quot;, &quot;average frame time&quot;], [&quot;181 µs&quot;, &quot;less time per frame&quot;], [&quot;particlepruning_stocktracers.vpk&quot;, &quot;file&quot;]]}"><span class="name">Particle Pruning <small>stock tracers</small></span><span class="plot" aria-hidden="true"><i class="bar" style="left:0.00%;width:64.08%"></i><b class="ci" style="left:54.75%;width:18.67%"></b></span><span class="v">+7.7%</span><span class="v">+5.1%</span></div>
+<div class="row up" tabindex="0" data-tip="{&quot;title&quot;: &quot;Cloth simulation off, No Cloth and cloth_update false&quot;, &quot;rows&quot;: [[&quot;+2.8% ± 1.1&quot;, &quot;average FPS change&quot;], [&quot;+3.4% ± 1.2&quot;, &quot;1% low FPS change&quot;], [&quot;394.5 → 406.0&quot;, &quot;average FPS&quot;], [&quot;186.7 → 193.3&quot;, &quot;1% low FPS&quot;], [&quot;2.53 → 2.46 ms&quot;, &quot;average frame time&quot;], [&quot;72 µs&quot;, &quot;less time per frame&quot;], [&quot;nocloth_dir.vpk&quot;, &quot;file&quot;]]}"><span class="name">Cloth simulation off <small>No Cloth and cloth_update false</small></span><span class="plot" aria-hidden="true"><i class="bar" style="left:0.00%;width:23.67%"></i><b class="ci" style="left:14.33%;width:18.67%"></b></span><span class="v">+2.8%</span><span class="v">+3.4%</span></div>
+<div class="row up" tabindex="0" data-tip="{&quot;title&quot;: &quot;Hidden damage numbers, HUD++, against vanilla&#x27;s, while shooting (build 6860)&quot;, &quot;rows&quot;: [[&quot;+2.8% ± 1.7&quot;, &quot;average FPS change&quot;], [&quot;+5.4% ± 2.1&quot;, &quot;1% low FPS change&quot;], [&quot;443.8 → 456.0&quot;, &quot;average FPS&quot;], [&quot;224.8 → 236.9&quot;, &quot;1% low FPS&quot;], [&quot;2.25 → 2.19 ms&quot;, &quot;average frame time&quot;], [&quot;60 µs&quot;, &quot;less time per frame&quot;], [&quot;hud_nodamage.vpk&quot;, &quot;file&quot;]]}"><span class="name">Hidden damage numbers <small>HUD++, against vanilla&#x27;s, while shooting (build 6860)</small></span><span class="plot" aria-hidden="true"><i class="bar" style="left:0.00%;width:22.92%"></i><b class="ci" style="left:8.75%;width:28.33%"></b></span><span class="v">+2.8%</span><span class="v">+5.4%</span></div>
+<div class="row up" tabindex="0" data-tip="{&quot;title&quot;: &quot;Brighter lighting&quot;, &quot;rows&quot;: [[&quot;+2.1% ± 1.1&quot;, &quot;average FPS change&quot;], [&quot;+1.2% ± 1.2&quot;, &quot;1% low FPS change&quot;], [&quot;394.5 → 403.3&quot;, &quot;average FPS&quot;], [&quot;186.7 → 189.2&quot;, &quot;1% low FPS&quot;], [&quot;2.53 → 2.48 ms&quot;, &quot;average frame time&quot;], [&quot;55 µs&quot;, &quot;less time per frame&quot;], [&quot;brighterlighting.vpk&quot;, &quot;file&quot;]]}"><span class="name">Brighter lighting</span><span class="plot" aria-hidden="true"><i class="bar" style="left:0.00%;width:17.75%"></i><b class="ci" style="left:8.42%;width:18.67%"></b></span><span class="v">+2.1%</span><span class="v">+1.2%</span></div>
+<div class="row up" tabindex="0" data-tip="{&quot;title&quot;: &quot;Cumulative damage numbers, HUD++, against vanilla&#x27;s, while shooting (build 6860)&quot;, &quot;rows&quot;: [[&quot;+1.8% ± 1.7&quot;, &quot;average FPS change&quot;], [&quot;+3.0% ± 2.1&quot;, &quot;1% low FPS change&quot;], [&quot;443.8 → 451.5&quot;, &quot;average FPS&quot;], [&quot;224.8 → 231.6&quot;, &quot;1% low FPS&quot;], [&quot;2.25 → 2.21 ms&quot;, &quot;average frame time&quot;], [&quot;38 µs&quot;, &quot;less time per frame&quot;], [&quot;hud.vpk&quot;, &quot;file&quot;]]}"><span class="name">Cumulative damage numbers <small>HUD++, against vanilla&#x27;s, while shooting (build 6860)</small></span><span class="plot" aria-hidden="true"><i class="bar" style="left:0.00%;width:14.58%"></i><b class="ci" style="left:0.42%;width:28.33%"></b></span><span class="v">+1.8%</span><span class="v">+3.0%</span></div>
+<div class="row up" tabindex="0" data-tip="{&quot;title&quot;: &quot;Low detail map&quot;, &quot;rows&quot;: [[&quot;+1.4% ± 1.1&quot;, &quot;average FPS change&quot;], [&quot;+1.3% ± 1.2&quot;, &quot;1% low FPS change&quot;], [&quot;394.5 → 400.3&quot;, &quot;average FPS&quot;], [&quot;186.7 → 189.3&quot;, &quot;1% low FPS&quot;], [&quot;2.53 → 2.50 ms&quot;, &quot;average frame time&quot;], [&quot;37 µs&quot;, &quot;less time per frame&quot;], [&quot;lowdetailmap.vpk&quot;, &quot;file&quot;]]}"><span class="name">Low detail map</span><span class="plot" aria-hidden="true"><i class="bar" style="left:0.00%;width:11.75%"></i><b class="ci" style="left:2.42%;width:18.67%"></b></span><span class="v">+1.4%</span><span class="v">+1.3%</span></div>
+</div>
+<div class="legend"><span><i class="up"></i>Measurable gain</span><span><i class="ci"></i>95% interval</span></div>
+<details class="numbers">
+<summary>All numbers</summary>
+<div class="table-wrap">
+<table class="sortable">
+<thead><tr><th scope="col">Mod</th><th class="num" scope="col">Avg change</th><th class="num" scope="col">1% low change</th><th class="num" scope="col">Avg FPS</th><th class="num" scope="col">1% low FPS</th><th class="num" scope="col">Time saved per frame</th></tr></thead>
+<tbody>
+<tr><td>Sound stack update cap<code>soundcap.vpk</code></td><td class="num" data-v="9.6600">+9.7% ± 1.1</td><td class="num" data-v="11.1200">+11.1% ± 1.2</td><td class="num" data-v="432.9000">432.9</td><td class="num" data-v="207.7000">207.7</td><td class="num" data-v="224.8519">225 µs</td></tr>
+<tr><td>Particle Pruning <small>reduced tracers and hit effects</small><code>particlepruning.vpk</code></td><td class="num" data-v="9.2700">+9.3% ± 1.1</td><td class="num" data-v="6.2700">+6.3% ± 1.2</td><td class="num" data-v="431.1000">431.1</td><td class="num" data-v="198.6000">198.6</td><td class="num" data-v="215.2068">215 µs</td></tr>
+<tr><td>HUD++ <small>instead of the stock HUD</small><code>hud.vpk</code></td><td class="num" data-v="7.9300">+7.9% ± 1.1</td><td class="num" data-v="8.0500">+8.1% ± 1.2</td><td class="num" data-v="394.5000">394.5</td><td class="num" data-v="186.7000">186.7</td><td class="num" data-v="200.3755">200 µs</td></tr>
+<tr><td>Particle Pruning <small>stock tracers</small><code>particlepruning_stocktracers.vpk</code></td><td class="num" data-v="7.6900">+7.7% ± 1.1</td><td class="num" data-v="5.1200">+5.1% ± 1.2</td><td class="num" data-v="424.9000">424.9</td><td class="num" data-v="196.5000">196.5</td><td class="num" data-v="181.3593">181 µs</td></tr>
+<tr><td>Cloth simulation off <small>No Cloth and cloth_update false</small><code>nocloth_dir.vpk</code></td><td class="num" data-v="2.8400">+2.8% ± 1.1</td><td class="num" data-v="3.3600">+3.4% ± 1.2</td><td class="num" data-v="406.0000">406.0</td><td class="num" data-v="193.3000">193.3</td><td class="num" data-v="71.8001">72 µs</td></tr>
+<tr><td>Hidden damage numbers <small>HUD++, against vanilla&#x27;s, while shooting (build 6860)</small><code>hud_nodamage.vpk</code></td><td class="num" data-v="2.7500">+2.8% ± 1.7</td><td class="num" data-v="5.3800">+5.4% ± 2.1</td><td class="num" data-v="456.0000">456.0</td><td class="num" data-v="236.9000">236.9</td><td class="num" data-v="60.2848">60 µs</td></tr>
+<tr><td>Brighter lighting<code>brighterlighting.vpk</code></td><td class="num" data-v="2.1300">+2.1% ± 1.1</td><td class="num" data-v="1.2000">+1.2% ± 1.2</td><td class="num" data-v="403.3000">403.3</td><td class="num" data-v="189.2000">189.2</td><td class="num" data-v="55.3105">55 µs</td></tr>
+<tr><td>Cumulative damage numbers <small>HUD++, against vanilla&#x27;s, while shooting (build 6860)</small><code>hud.vpk</code></td><td class="num" data-v="1.7500">+1.8% ± 1.7</td><td class="num" data-v="3.0400">+3.0% ± 2.1</td><td class="num" data-v="451.5000">451.5</td><td class="num" data-v="231.6000">231.6</td><td class="num" data-v="38.4278">38 µs</td></tr>
+<tr><td>Low detail map<code>lowdetailmap.vpk</code></td><td class="num" data-v="1.4100">+1.4% ± 1.1</td><td class="num" data-v="1.2800">+1.3% ± 1.2</td><td class="num" data-v="400.3000">400.3</td><td class="num" data-v="189.3000">189.3</td><td class="num" data-v="36.7278">37 µs</td></tr>
+</tbody>
+</table>
+</div>
+</details>
+</section>
+
+<section class="card" id="methodology" aria-labelledby="methodology-h">
+<h2 id="methodology-h">Methodology</h2>
+<div class="method">
+<p class="lede">Every number on this page comes from replaying the same match team fights on one PC. Each measurement is a fresh launch with the setup under test swapped in by a script, reported with a 95% confidence interval.</p>
+
+<h3>Test scene</h3>
+<p>Deadlock has no built-in benchmark, so we use a public match replay and its 5 heaviest 6v6 team fights with heroes, abilities, troopers, particles, HUD, and audio all active at once. Because a replay plays back deterministically, every run renders the same moments from the same chase camera.</p>
+<figure class="fig">
+<img src="scene.webp?v=9c631d697d" alt="A hero silenced in the middle of a team fight, abilities and gunfire all around, seen from the chase camera" width="920" height="518">
+</figure>
+
+<h3>Per-launch flow</h3>
+<p>Every launch measures all 5 fights. A Python script prepares the files, starts the game through Steam, and drives it over VConsole (the Source 2 remote console), waiting for confirmation from the game at each step.</p>
+<ol class="steps">
+<li><b>Swap</b><span>The setup's files go in place and a startup cfg is written.</span></li>
+<li><b>Launch</b><span>Steam starts the game with <code>-vulkan -novid -nohltv -vconsole -condebug -insecure -w 2560 -h 1440 +exec suite_dpl</code>.</span></li>
+<li><b>Load</b><span>The cfg uncaps the frame rate, hides the replay controls and plays the replay. Loading takes 16.7 s on average (12.5 to 68.3 s).</span></li>
+<li><b>Seek</b><span>To 15 seconds before the next fight, then the chase camera on that fight's hero. A fight that starts within 30 seconds of the last one's end plays through instead.</span></li>
+<li><b>Warm-up</b><span>15 seconds of the replay play before anything is measured.</span></li>
+<li><b>Measure</b><span>MangoHud logs every frame time for the next 30 seconds before advancing to the next fight.</span></li>
+<li><b>Restore</b><span>The game is closed and every swapped file is put back.</span></li>
+</ol>
+<p>The fights start at ticks 62,720, 76,224, 99,200, 103,168 and 112,768 of the replay. A new launch starts about every 447 seconds, three minutes after the last one closed.</p>
+<div class="codes">
+<div class="code"><div class="code-label">cfg/suite_dpl.cfg</div><pre><code>fps_max 0
+fps_max_ui 0
+mat_vsync 0
+r_low_latency 1
+citadel_hide_replay_hud 1
+citadel_damage_text_cumulative_mode 0
+playdemo replays/&lt;match&gt;.dem</code></pre></div>
+<div class="code"><div class="code-label">VConsole, the first fight</div><pre><code>demo_gototick 61760
+spec_player "12"
+spec_chase
+demo_resume</code></pre></div>
+<div class="code"><div class="code-label">MANGOHUD_CONFIG, logging part</div><pre><code>autostart_log=1
+log_interval=0
+log_duration=0
+output_folder=&lt;run&gt;/capture</code></pre></div>
+</div>
+<p><code>log_interval=0</code> makes MangoHud log every frame instead of an average per interval. <code>citadel_damage_text_cumulative_mode 0</code> is the stock default; HUD++ sets the damage number mode its version needs.</p>
+
+<h3>Clean file swaps</h3>
+<p>Each setup is a complete set of files, so no run depends on what was installed before it:</p>
+<ul>
+<li>the mods: every installed pak is moved out of the way and the setup's paks go in under the numbers the Pack Builder's zip gives them</li>
+<li><code>gameinfo.gi</code>: CompLock's with the lines the setup's options add, or the stock file for vanilla</li>
+<li><code>video.txt</code>: the same video settings for every setup, written where its <code>gameinfo.gi</code> reads them (vanilla reads Steam's userdata folder; CompLock reads the game folder)</li>
+</ul>
+<p>Every swap goes through a journal that backs up the original file first and restores everything after each launch, even if a launch fails. The next launch only starts once all previous game and Wine processes have exited. After the last batch, every pak and <code>gameinfo.gi</code> matched the copies taken before the first launch.</p>
+
+<h3>Bottleneck</h3>
+<p>Every setup ran at low settings so the runs are CPU-bound, with GPU load at 58 to 65% (sampled twice a second).</p>
+
+<h3>Order and drift</h3>
+<p>PC performance drifts over multi-hour runs as temperatures and background tasks fluctuate. Each round runs every setup once in reverse order of the previous round (ABBA). The baseline is the default pack (HUD++ and CompLock's <code>gameinfo.gi</code>), and each option is measured on top of it alone.</p>
+<figure class="fig">
+<div class="sched" style="--cols:12">
+<div class="srow"><span class="sr">1</span><span class="cells"><i class="cfg" data-tip="{&quot;title&quot;: &quot;Vanilla&quot;, &quot;rows&quot;: [[&quot;Round 1&quot;, &quot;launch 1 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;CompLock&#x27;s gameinfo.gi&quot;, &quot;rows&quot;: [[&quot;Round 1&quot;, &quot;launch 2 of 12&quot;]]}"></i><i class="base" data-tip="{&quot;title&quot;: &quot;Baseline&quot;, &quot;rows&quot;: [[&quot;Round 1&quot;, &quot;launch 3 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Sound stack update cap&quot;, &quot;rows&quot;: [[&quot;Round 1&quot;, &quot;launch 4 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Particle Pruning, stock tracers&quot;, &quot;rows&quot;: [[&quot;Round 1&quot;, &quot;launch 5 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Particle Pruning, reduced tracers and hit effects&quot;, &quot;rows&quot;: [[&quot;Round 1&quot;, &quot;launch 6 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Other setup&quot;, &quot;rows&quot;: [[&quot;Round 1&quot;, &quot;launch 7 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Low detail map&quot;, &quot;rows&quot;: [[&quot;Round 1&quot;, &quot;launch 8 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Brighter lighting&quot;, &quot;rows&quot;: [[&quot;Round 1&quot;, &quot;launch 9 of 12&quot;]]}"></i><i class="hl" data-tip="{&quot;title&quot;: &quot;Cloth simulation off&quot;, &quot;rows&quot;: [[&quot;Round 1&quot;, &quot;launch 10 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Every option&quot;, &quot;rows&quot;: [[&quot;Round 1&quot;, &quot;launch 11 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Other setup&quot;, &quot;rows&quot;: [[&quot;Round 1&quot;, &quot;launch 12 of 12&quot;]]}"></i></span></div>
+<div class="srow"><span class="sr">2</span><span class="cells"><i class="cfg" data-tip="{&quot;title&quot;: &quot;Other setup&quot;, &quot;rows&quot;: [[&quot;Round 2&quot;, &quot;launch 1 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Every option&quot;, &quot;rows&quot;: [[&quot;Round 2&quot;, &quot;launch 2 of 12&quot;]]}"></i><i class="hl" data-tip="{&quot;title&quot;: &quot;Cloth simulation off&quot;, &quot;rows&quot;: [[&quot;Round 2&quot;, &quot;launch 3 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Brighter lighting&quot;, &quot;rows&quot;: [[&quot;Round 2&quot;, &quot;launch 4 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Low detail map&quot;, &quot;rows&quot;: [[&quot;Round 2&quot;, &quot;launch 5 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Other setup&quot;, &quot;rows&quot;: [[&quot;Round 2&quot;, &quot;launch 6 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Particle Pruning, reduced tracers and hit effects&quot;, &quot;rows&quot;: [[&quot;Round 2&quot;, &quot;launch 7 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Particle Pruning, stock tracers&quot;, &quot;rows&quot;: [[&quot;Round 2&quot;, &quot;launch 8 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Sound stack update cap&quot;, &quot;rows&quot;: [[&quot;Round 2&quot;, &quot;launch 9 of 12&quot;]]}"></i><i class="base" data-tip="{&quot;title&quot;: &quot;Baseline&quot;, &quot;rows&quot;: [[&quot;Round 2&quot;, &quot;launch 10 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;CompLock&#x27;s gameinfo.gi&quot;, &quot;rows&quot;: [[&quot;Round 2&quot;, &quot;launch 11 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Vanilla&quot;, &quot;rows&quot;: [[&quot;Round 2&quot;, &quot;launch 12 of 12&quot;]]}"></i></span></div>
+<div class="srow"><span class="sr">3</span><span class="cells"><i class="cfg" data-tip="{&quot;title&quot;: &quot;Vanilla&quot;, &quot;rows&quot;: [[&quot;Round 3&quot;, &quot;launch 1 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;CompLock&#x27;s gameinfo.gi&quot;, &quot;rows&quot;: [[&quot;Round 3&quot;, &quot;launch 2 of 12&quot;]]}"></i><i class="base" data-tip="{&quot;title&quot;: &quot;Baseline&quot;, &quot;rows&quot;: [[&quot;Round 3&quot;, &quot;launch 3 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Sound stack update cap&quot;, &quot;rows&quot;: [[&quot;Round 3&quot;, &quot;launch 4 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Particle Pruning, stock tracers&quot;, &quot;rows&quot;: [[&quot;Round 3&quot;, &quot;launch 5 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Particle Pruning, reduced tracers and hit effects&quot;, &quot;rows&quot;: [[&quot;Round 3&quot;, &quot;launch 6 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Other setup&quot;, &quot;rows&quot;: [[&quot;Round 3&quot;, &quot;launch 7 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Low detail map&quot;, &quot;rows&quot;: [[&quot;Round 3&quot;, &quot;launch 8 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Brighter lighting&quot;, &quot;rows&quot;: [[&quot;Round 3&quot;, &quot;launch 9 of 12&quot;]]}"></i><i class="hl" data-tip="{&quot;title&quot;: &quot;Cloth simulation off&quot;, &quot;rows&quot;: [[&quot;Round 3&quot;, &quot;launch 10 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Every option&quot;, &quot;rows&quot;: [[&quot;Round 3&quot;, &quot;launch 11 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Other setup&quot;, &quot;rows&quot;: [[&quot;Round 3&quot;, &quot;launch 12 of 12&quot;]]}"></i></span></div>
+<div class="srow"><span class="sr">4</span><span class="cells"><i class="cfg" data-tip="{&quot;title&quot;: &quot;Other setup&quot;, &quot;rows&quot;: [[&quot;Round 4&quot;, &quot;launch 1 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Every option&quot;, &quot;rows&quot;: [[&quot;Round 4&quot;, &quot;launch 2 of 12&quot;]]}"></i><i class="hl" data-tip="{&quot;title&quot;: &quot;Cloth simulation off&quot;, &quot;rows&quot;: [[&quot;Round 4&quot;, &quot;launch 3 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Brighter lighting&quot;, &quot;rows&quot;: [[&quot;Round 4&quot;, &quot;launch 4 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Low detail map&quot;, &quot;rows&quot;: [[&quot;Round 4&quot;, &quot;launch 5 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Other setup&quot;, &quot;rows&quot;: [[&quot;Round 4&quot;, &quot;launch 6 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Particle Pruning, reduced tracers and hit effects&quot;, &quot;rows&quot;: [[&quot;Round 4&quot;, &quot;launch 7 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Particle Pruning, stock tracers&quot;, &quot;rows&quot;: [[&quot;Round 4&quot;, &quot;launch 8 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Sound stack update cap&quot;, &quot;rows&quot;: [[&quot;Round 4&quot;, &quot;launch 9 of 12&quot;]]}"></i><i class="base" data-tip="{&quot;title&quot;: &quot;Baseline&quot;, &quot;rows&quot;: [[&quot;Round 4&quot;, &quot;launch 10 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;CompLock&#x27;s gameinfo.gi&quot;, &quot;rows&quot;: [[&quot;Round 4&quot;, &quot;launch 11 of 12&quot;]]}"></i><i class="cfg" data-tip="{&quot;title&quot;: &quot;Vanilla&quot;, &quot;rows&quot;: [[&quot;Round 4&quot;, &quot;launch 12 of 12&quot;]]}"></i></span></div>
+</div>
+<div class="legend"><span><i class="base"></i>Baseline</span><span><i class="hl"></i>Cloth simulation off</span><span><i class="cfg"></i>Other setups</span></div>
+<figcaption>The 48 launches of the batch at low settings in the order they ran, one row per round. Cloth simulation off is marked to show how its place flips from round to round.</figcaption>
+</figure>
+<p>Over the 5.9 hours of the batch at low settings the 4 baseline runs stayed between 390.8 and 396.5 average FPS.</p>
+<figure class="fig">
+<div class="pchart dots"><div class="plot"><span class="gy" style="top:100.00%"><em>385</em></span><span class="gy" style="top:75.00%"><em>390</em></span><span class="gy" style="top:50.00%"><em>395</em></span><span class="gy" style="top:25.00%"><em>400</em></span><span class="gy" style="top:0.00%"><em>405</em></span><span class="band" style="top:32.52%;height:39.45%"></span><span class="mean" style="top:52.25%"><em>mean 394.6</em></span><i tabindex="0" style="left:2.75%;top:42.65%" data-tip="{&quot;title&quot;: &quot;Baseline, round 1&quot;, &quot;rows&quot;: [[&quot;396.5&quot;, &quot;avg FPS&quot;], [&quot;187.9&quot;, &quot;1% low FPS&quot;], [&quot;10 min&quot;, &quot;into the batch&quot;]]}"></i><i tabindex="0" style="left:34.11%;top:44.95%" data-tip="{&quot;title&quot;: &quot;Baseline, round 2&quot;, &quot;rows&quot;: [[&quot;396.0&quot;, &quot;avg FPS&quot;], [&quot;188.3&quot;, &quot;1% low FPS&quot;], [&quot;123 min&quot;, &quot;into the batch&quot;]]}"></i><i tabindex="0" style="left:55.44%;top:50.45%" data-tip="{&quot;title&quot;: &quot;Baseline, round 3&quot;, &quot;rows&quot;: [[&quot;394.9&quot;, &quot;avg FPS&quot;], [&quot;187.0&quot;, &quot;1% low FPS&quot;], [&quot;200 min&quot;, &quot;into the batch&quot;]]}"></i><i tabindex="0" style="left:94.83%;top:70.95%" data-tip="{&quot;title&quot;: &quot;Baseline, round 4&quot;, &quot;rows&quot;: [[&quot;390.8&quot;, &quot;avg FPS&quot;], [&quot;183.6&quot;, &quot;1% low FPS&quot;], [&quot;341 min&quot;, &quot;into the batch&quot;]]}"></i></div><div class="xt"><span style="left:0.00%">0</span><span class="minor" style="left:16.67%">60</span><span style="left:33.33%">120</span><span class="minor" style="left:50.00%">180</span><span style="left:66.67%">240</span><span class="minor" style="left:83.33%">300</span><span style="left:100.00%">360 min</span></div></div>
+<div class="legend"><span><i class="dot"></i>Baseline run</span><span><i class="band"></i>±1% of the mean</span></div>
+<figcaption>Average FPS of the 4 baseline runs, standard deviation 2.6 FPS (0.7%). Their 1% lows ranged from 183.6 to 188.3 (1.1%), so a 1% low change has to be larger before it can be measured.</figcaption>
+</figure>
+
+<h3>Frame times to FPS</h3>
+<div class="codes">
+<div class="code"><div class="code-label">Per fight, over the 30 s window</div><pre><code>average FPS = 1000 × frames / Σ frame times (ms)
+1% low FPS  = 1000 / mean of the slowest 1% (ms)</code></pre></div>
+<div class="code"><div class="code-label">Per launch, then per batch</div><pre><code>launch  = mean over its fights of log FPS
+fit     = one change per setup + a quadratic
+          curve over time (least squares)
+± 95%   = t(0.975, df) × standard error</code></pre></div>
+</div>
+<p>Results are highlighted only when the 95% confidence interval excludes zero. Frame times over one second would be dropped as logging glitches. 48 launches logged 3,022,167 frames in their measured windows.</p>
+<p>Two of the measured runs, vanilla and every option, over the same 30 seconds of the first fight:</p>
+<figure class="fig">
+<div class="pchart trace" data-series="{&quot;dt&quot;: 0.1, &quot;ymax&quot;: 4, &quot;series&quot;: [[&quot;Vanilla&quot;, [2.005, 2.028, 1.957, 1.988, 1.929, 1.944, 1.943, 1.938, 1.95, 1.898, 1.896, 2.014, 1.856, 1.922, 1.863, 1.885, 1.892, 1.87, 1.906, 1.887, 1.851, 1.9, 1.944, 1.955, 1.923, 1.868, 1.86, 1.825, 2.087, 1.865, 1.851, 1.934, 1.874, 1.906, 2.299, 2.374, 2.546, 2.419, 2.473, 2.563, 2.61, 2.746, 2.661, 2.626, 2.918, 3.074, 3.189, 3.156, 3.276, 3.069, 2.817, 2.455, 2.086, 2.143, 2.207, 2.204, 2.338, 2.343, 2.256, 2.217, 2.042, 2.045, 1.967, 2.001, 1.952, 1.944, 1.98, 2.034, 2.447, 2.485, 2.536, 3.24, 3.0, 3.043, 3.108, 2.838, 2.905, 2.717, 2.769, 2.744, 2.735, 2.887, 3.292, 3.177, 3.046, 2.893, 2.976, 2.894, 2.947, 3.067, 3.003, 3.12, 2.841, 2.906, 2.884, 2.831, 2.975, 2.893, 2.952, 3.028, 3.136, 3.056, 2.69, 2.76, 2.832, 2.809, 2.775, 2.706, 2.684, 2.651, 2.617, 2.646, 2.496, 2.413, 2.322, 2.298, 2.31, 2.39, 2.438, 2.791, 2.649, 2.759, 2.621, 2.723, 2.715, 2.689, 2.728, 3.376, 2.934, 2.822, 2.837, 3.035, 2.798, 3.013, 2.941, 2.845, 2.881, 2.886, 3.057, 3.154, 3.218, 3.335, 3.228, 3.123, 2.977, 3.047, 3.154, 3.067, 3.057, 2.919, 2.954, 2.978, 2.871, 2.962, 2.903, 2.835, 2.865, 2.91, 3.066, 3.076, 2.977, 3.082, 2.95, 2.952, 3.026, 3.24, 3.098, 3.012, 3.069, 3.134, 3.178, 3.486, 3.129, 3.186, 3.22, 3.229, 3.275, 3.163, 3.208, 3.338, 3.214, 3.273, 3.058, 3.028, 3.11, 3.595, 3.215, 3.084, 3.216, 3.156, 3.058, 3.25, 3.054, 3.089, 2.96, 3.008, 2.971, 2.863, 2.88, 3.259, 2.914, 2.982, 2.876, 2.989, 2.977, 2.824, 2.932, 2.894, 2.885, 2.888, 2.812, 2.923, 2.792, 2.86, 2.851, 2.902, 2.973, 2.919, 2.915, 3.02, 2.905, 3.046, 3.027, 3.075, 3.644, 3.042, 3.156, 3.336, 3.259, 3.297, 3.19, 3.269, 3.123, 3.094, 3.149, 3.105, 3.149, 3.053, 2.987, 3.164, 2.915, 3.052, 2.99, 2.974, 2.937, 2.828, 2.95, 2.964, 2.964, 2.835, 2.73, 2.814, 2.656, 2.703, 2.715, 2.583, 2.716, 2.706, 2.626, 2.679, 2.617, 2.669, 2.575, 2.561, 2.62, 2.413, 2.41, 2.431, 2.516, 2.395, 2.387, 2.491, 2.404, 2.395, 2.334, 2.272, 2.253, 2.231, 2.3, 2.304, 2.281, 2.284, 2.244, 2.219, 2.297, 2.245, 2.287, 2.208, 2.306, 2.251, 2.238, 2.297, 2.408, 2.427, 2.284, 2.243, 2.261, 2.214, 2.261, 2.33]], [&quot;CompLock&quot;, [1.496, 1.394, 1.416, 1.469, 1.39, 1.512, 1.412, 1.407, 1.5, 1.343, 1.39, 1.439, 1.379, 1.373, 1.334, 1.38, 1.346, 1.326, 1.378, 1.335, 1.326, 1.328, 1.426, 1.301, 1.278, 1.284, 1.285, 1.245, 1.428, 1.277, 1.311, 1.351, 1.313, 1.389, 1.554, 1.565, 1.63, 1.629, 1.652, 1.635, 1.68, 1.696, 1.753, 1.801, 1.791, 1.814, 1.829, 1.848, 1.934, 1.809, 1.725, 1.686, 1.483, 1.503, 1.523, 1.601, 1.672, 1.661, 1.57, 1.465, 1.407, 1.35, 1.336, 1.335, 1.352, 1.335, 1.35, 1.414, 1.659, 1.657, 1.713, 2.027, 1.953, 1.947, 1.925, 1.879, 1.804, 1.781, 1.836, 1.777, 1.814, 1.837, 2.04, 1.94, 1.873, 1.858, 1.923, 1.912, 1.974, 2.011, 1.977, 2.042, 1.924, 1.967, 1.89, 1.903, 1.959, 1.94, 1.98, 1.954, 2.076, 1.957, 1.926, 1.896, 1.908, 1.877, 1.86, 1.846, 1.846, 1.832, 1.86, 1.855, 1.789, 1.61, 1.5, 1.519, 1.509, 1.638, 1.691, 1.777, 1.812, 1.803, 1.913, 1.865, 1.827, 1.818, 1.793, 1.803, 1.822, 1.829, 1.849, 1.956, 1.881, 1.872, 1.876, 1.839, 1.844, 1.833, 1.893, 1.867, 2.015, 1.934, 1.976, 1.99, 1.85, 1.939, 1.909, 1.87, 1.827, 1.74, 1.706, 1.751, 1.731, 1.827, 1.769, 1.784, 1.802, 1.778, 1.941, 1.852, 1.864, 1.872, 1.917, 1.889, 1.877, 1.958, 1.871, 1.86, 1.907, 1.923, 1.953, 2.067, 1.901, 1.936, 1.894, 1.923, 1.954, 1.931, 1.982, 1.941, 1.987, 2.017, 2.027, 2.072, 2.135, 2.044, 1.986, 1.95, 2.016, 1.972, 1.997, 2.117, 1.948, 2.064, 1.91, 1.923, 1.846, 1.81, 1.858, 1.902, 1.816, 1.801, 1.81, 1.866, 1.824, 1.781, 1.846, 1.806, 1.823, 1.801, 1.795, 1.817, 1.794, 1.821, 1.787, 1.837, 1.813, 1.816, 1.806, 1.776, 1.781, 1.834, 1.848, 1.883, 1.936, 1.817, 1.899, 1.985, 1.856, 1.858, 1.849, 1.942, 1.841, 1.84, 1.816, 1.858, 1.856, 1.811, 1.821, 1.789, 1.79, 1.793, 1.829, 1.905, 1.815, 1.853, 1.947, 1.919, 1.875, 1.787, 1.744, 1.835, 1.8, 1.741, 1.726, 1.766, 1.774, 1.714, 1.705, 1.673, 1.639, 1.593, 1.635, 1.648, 1.639, 1.613, 1.608, 1.611, 1.608, 1.551, 1.557, 1.609, 1.541, 1.563, 1.482, 1.463, 1.433, 1.458, 1.487, 1.449, 1.484, 1.425, 1.445, 1.451, 1.422, 1.454, 1.417, 1.427, 1.455, 1.427, 1.461, 1.559, 1.538, 1.492, 1.412, 1.435, 1.415, 1.429, 1.431, 1.389]]]}"><div class="plot"><span class="gy" style="top:100.00%"><em>0</em></span><span class="gy" style="top:75.00%"><em>1</em></span><span class="gy" style="top:50.00%"><em>2</em></span><span class="gy" style="top:25.00%"><em>3</em></span><span class="gy" style="top:0.00%"><em>4 ms</em></span><svg viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path class="van" d="M0.5 19.95 L1.5 19.72 L2.5 20.43 L3.5 20.12 L4.5 20.71 L5.5 20.56 L6.5 20.57 L7.5 20.62 L8.5 20.50 L9.5 21.02 L10.5 21.04 L11.5 19.86 L12.5 21.44 L13.5 20.78 L14.5 21.37 L15.5 21.15 L16.5 21.08 L17.5 21.30 L18.5 20.94 L19.5 21.13 L20.5 21.49 L21.5 21.00 L22.5 20.56 L23.5 20.45 L24.5 20.77 L25.5 21.32 L26.5 21.40 L27.5 21.75 L28.5 19.13 L29.5 21.35 L30.5 21.49 L31.5 20.66 L32.5 21.26 L33.5 20.94 L34.5 17.01 L35.5 16.26 L36.5 14.54 L37.5 15.81 L38.5 15.27 L39.5 14.37 L40.5 13.90 L41.5 12.54 L42.5 13.39 L43.5 13.74 L44.5 10.82 L45.5 9.26 L46.5 8.11 L47.5 8.44 L48.5 7.24 L49.5 9.31 L50.5 11.83 L51.5 15.45 L52.5 19.14 L53.5 18.57 L54.5 17.93 L55.5 17.96 L56.5 16.62 L57.5 16.57 L58.5 17.44 L59.5 17.83 L60.5 19.58 L61.5 19.55 L62.5 20.33 L63.5 19.99 L64.5 20.48 L65.5 20.56 L66.5 20.20 L67.5 19.66 L68.5 15.53 L69.5 15.15 L70.5 14.64 L71.5 7.60 L72.5 10.00 L73.5 9.57 L74.5 8.92 L75.5 11.62 L76.5 10.95 L77.5 12.83 L78.5 12.31 L79.5 12.56 L80.5 12.65 L81.5 11.13 L82.5 7.08 L83.5 8.23 L84.5 9.54 L85.5 11.07 L86.5 10.24 L87.5 11.06 L88.5 10.53 L89.5 9.33 L90.5 9.97 L91.5 8.80 L92.5 11.59 L93.5 10.94 L94.5 11.16 L95.5 11.69 L96.5 10.25 L97.5 11.07 L98.5 10.48 L99.5 9.72 L100.5 8.64 L101.5 9.44 L102.5 13.10 L103.5 12.40 L104.5 11.68 L105.5 11.91 L106.5 12.25 L107.5 12.94 L108.5 13.16 L109.5 13.49 L110.5 13.83 L111.5 13.54 L112.5 15.04 L113.5 15.87 L114.5 16.78 L115.5 17.02 L116.5 16.90 L117.5 16.10 L118.5 15.62 L119.5 12.09 L120.5 13.51 L121.5 12.41 L122.5 13.79 L123.5 12.77 L124.5 12.85 L125.5 13.11 L126.5 12.72 L127.5 6.24 L128.5 10.66 L129.5 11.78 L130.5 11.63 L131.5 9.65 L132.5 12.02 L133.5 9.87 L134.5 10.59 L135.5 11.55 L136.5 11.19 L137.5 11.14 L138.5 9.43 L139.5 8.46 L140.5 7.82 L141.5 6.65 L142.5 7.72 L143.5 8.77 L144.5 10.23 L145.5 9.53 L146.5 8.46 L147.5 9.33 L148.5 9.43 L149.5 10.81 L150.5 10.46 L151.5 10.22 L152.5 11.29 L153.5 10.38 L154.5 10.97 L155.5 11.65 L156.5 11.35 L157.5 10.90 L158.5 9.34 L159.5 9.24 L160.5 10.23 L161.5 9.18 L162.5 10.50 L163.5 10.48 L164.5 9.74 L165.5 7.60 L166.5 9.02 L167.5 9.88 L168.5 9.31 L169.5 8.66 L170.5 8.22 L171.5 5.14 L172.5 8.71 L173.5 8.14 L174.5 7.80 L175.5 7.71 L176.5 7.25 L177.5 8.37 L178.5 7.92 L179.5 6.62 L180.5 7.86 L181.5 7.27 L182.5 9.42 L183.5 9.72 L184.5 8.90 L185.5 4.05 L186.5 7.85 L187.5 9.16 L188.5 7.84 L189.5 8.44 L190.5 9.42 L191.5 7.50 L192.5 9.46 L193.5 9.11 L194.5 10.40 L195.5 9.92 L196.5 10.29 L197.5 11.37 L198.5 11.20 L199.5 7.41 L200.5 10.86 L201.5 10.18 L202.5 11.24 L203.5 10.11 L204.5 10.23 L205.5 11.76 L206.5 10.68 L207.5 11.06 L208.5 11.15 L209.5 11.12 L210.5 11.88 L211.5 10.77 L212.5 12.08 L213.5 11.40 L214.5 11.49 L215.5 10.98 L216.5 10.27 L217.5 10.81 L218.5 10.85 L219.5 9.80 L220.5 10.95 L221.5 9.54 L222.5 9.73 L223.5 9.25 L224.5 3.56 L225.5 9.58 L226.5 8.44 L227.5 6.64 L228.5 7.41 L229.5 7.03 L230.5 8.10 L231.5 7.31 L232.5 8.77 L233.5 9.06 L234.5 8.51 L235.5 8.95 L236.5 8.51 L237.5 9.47 L238.5 10.13 L239.5 8.36 L240.5 10.85 L241.5 9.48 L242.5 10.10 L243.5 10.26 L244.5 10.63 L245.5 11.72 L246.5 10.50 L247.5 10.36 L248.5 10.36 L249.5 11.65 L250.5 12.70 L251.5 11.86 L252.5 13.44 L253.5 12.97 L254.5 12.85 L255.5 14.17 L256.5 12.84 L257.5 12.94 L258.5 13.74 L259.5 13.21 L260.5 13.83 L261.5 13.31 L262.5 14.25 L263.5 14.39 L264.5 13.80 L265.5 15.87 L266.5 15.90 L267.5 15.69 L268.5 14.84 L269.5 16.05 L270.5 16.13 L271.5 15.09 L272.5 15.96 L273.5 16.05 L274.5 16.66 L275.5 17.28 L276.5 17.47 L277.5 17.69 L278.5 17.00 L279.5 16.96 L280.5 17.19 L281.5 17.16 L282.5 17.56 L283.5 17.81 L284.5 17.03 L285.5 17.55 L286.5 17.13 L287.5 17.92 L288.5 16.94 L289.5 17.49 L290.5 17.62 L291.5 17.03 L292.5 15.92 L293.5 15.73 L294.5 17.16 L295.5 17.57 L296.5 17.39 L297.5 17.86 L298.5 17.39 L299.5 16.70"/><path class="cl" d="M0.5 25.04 L1.5 26.06 L2.5 25.84 L3.5 25.31 L4.5 26.10 L5.5 24.88 L6.5 25.88 L7.5 25.93 L8.5 25.00 L9.5 26.57 L10.5 26.10 L11.5 25.61 L12.5 26.21 L13.5 26.27 L14.5 26.66 L15.5 26.20 L16.5 26.54 L17.5 26.74 L18.5 26.22 L19.5 26.65 L20.5 26.74 L21.5 26.72 L22.5 25.74 L23.5 26.99 L24.5 27.22 L25.5 27.16 L26.5 27.15 L27.5 27.55 L28.5 25.72 L29.5 27.23 L30.5 26.89 L31.5 26.49 L32.5 26.87 L33.5 26.11 L34.5 24.46 L35.5 24.35 L36.5 23.70 L37.5 23.71 L38.5 23.48 L39.5 23.65 L40.5 23.20 L41.5 23.04 L42.5 22.47 L43.5 21.99 L44.5 22.09 L45.5 21.86 L46.5 21.71 L47.5 21.52 L48.5 20.66 L49.5 21.91 L50.5 22.75 L51.5 23.14 L52.5 25.17 L53.5 24.97 L54.5 24.77 L55.5 23.99 L56.5 23.28 L57.5 23.39 L58.5 24.30 L59.5 25.35 L60.5 25.93 L61.5 26.50 L62.5 26.64 L63.5 26.65 L64.5 26.48 L65.5 26.65 L66.5 26.50 L67.5 25.86 L68.5 23.41 L69.5 23.43 L70.5 22.87 L71.5 19.73 L72.5 20.47 L73.5 20.53 L74.5 20.75 L75.5 21.21 L76.5 21.96 L77.5 22.19 L78.5 21.64 L79.5 22.23 L80.5 21.86 L81.5 21.63 L82.5 19.60 L83.5 20.60 L84.5 21.27 L85.5 21.42 L86.5 20.77 L87.5 20.88 L88.5 20.26 L89.5 19.89 L90.5 20.23 L91.5 19.58 L92.5 20.76 L93.5 20.33 L94.5 21.10 L95.5 20.97 L96.5 20.41 L97.5 20.60 L98.5 20.20 L99.5 20.46 L100.5 19.24 L101.5 20.43 L102.5 20.74 L103.5 21.04 L104.5 20.92 L105.5 21.23 L106.5 21.40 L107.5 21.54 L108.5 21.54 L109.5 21.68 L110.5 21.40 L111.5 21.45 L112.5 22.11 L113.5 23.90 L114.5 25.00 L115.5 24.81 L116.5 24.91 L117.5 23.62 L118.5 23.09 L119.5 22.23 L120.5 21.88 L121.5 21.97 L122.5 20.87 L123.5 21.35 L124.5 21.73 L125.5 21.82 L126.5 22.07 L127.5 21.97 L128.5 21.78 L129.5 21.71 L130.5 21.51 L131.5 20.44 L132.5 21.19 L133.5 21.28 L134.5 21.24 L135.5 21.61 L136.5 21.56 L137.5 21.67 L138.5 21.07 L139.5 21.33 L140.5 19.85 L141.5 20.66 L142.5 20.24 L143.5 20.10 L144.5 21.50 L145.5 20.61 L146.5 20.91 L147.5 21.30 L148.5 21.73 L149.5 22.60 L150.5 22.94 L151.5 22.49 L152.5 22.69 L153.5 21.73 L154.5 22.31 L155.5 22.16 L156.5 21.98 L157.5 22.22 L158.5 20.59 L159.5 21.48 L160.5 21.36 L161.5 21.28 L162.5 20.83 L163.5 21.11 L164.5 21.23 L165.5 20.42 L166.5 21.29 L167.5 21.40 L168.5 20.93 L169.5 20.77 L170.5 20.47 L171.5 19.33 L172.5 20.99 L173.5 20.64 L174.5 21.06 L175.5 20.77 L176.5 20.46 L177.5 20.69 L178.5 20.18 L179.5 20.59 L180.5 20.13 L181.5 19.83 L182.5 19.73 L183.5 19.28 L184.5 18.65 L185.5 19.56 L186.5 20.14 L187.5 20.50 L188.5 19.84 L189.5 20.28 L190.5 20.03 L191.5 18.83 L192.5 20.52 L193.5 19.36 L194.5 20.90 L195.5 20.77 L196.5 21.54 L197.5 21.90 L198.5 21.42 L199.5 20.98 L200.5 21.84 L201.5 21.99 L202.5 21.90 L203.5 21.34 L204.5 21.76 L205.5 22.19 L206.5 21.54 L207.5 21.94 L208.5 21.77 L209.5 21.99 L210.5 22.05 L211.5 21.83 L212.5 22.06 L213.5 21.79 L214.5 22.13 L215.5 21.63 L216.5 21.87 L217.5 21.84 L218.5 21.94 L219.5 22.24 L220.5 22.19 L221.5 21.66 L222.5 21.52 L223.5 21.17 L224.5 20.64 L225.5 21.83 L226.5 21.01 L227.5 20.15 L228.5 21.44 L229.5 21.42 L230.5 21.51 L231.5 20.58 L232.5 21.59 L233.5 21.60 L234.5 21.84 L235.5 21.42 L236.5 21.44 L237.5 21.89 L238.5 21.79 L239.5 22.11 L240.5 22.10 L241.5 22.07 L242.5 21.71 L243.5 20.95 L244.5 21.85 L245.5 21.47 L246.5 20.53 L247.5 20.81 L248.5 21.25 L249.5 22.13 L250.5 22.56 L251.5 21.65 L252.5 22.00 L253.5 22.59 L254.5 22.74 L255.5 22.34 L256.5 22.26 L257.5 22.86 L258.5 22.95 L259.5 23.27 L260.5 23.61 L261.5 24.07 L262.5 23.65 L263.5 23.52 L264.5 23.61 L265.5 23.87 L266.5 23.92 L267.5 23.89 L268.5 23.92 L269.5 24.49 L270.5 24.43 L271.5 23.91 L272.5 24.59 L273.5 24.37 L274.5 25.18 L275.5 25.37 L276.5 25.67 L277.5 25.42 L278.5 25.13 L279.5 25.51 L280.5 25.16 L281.5 25.75 L282.5 25.55 L283.5 25.49 L284.5 25.78 L285.5 25.46 L286.5 25.83 L287.5 25.73 L288.5 25.45 L289.5 25.73 L290.5 25.39 L291.5 24.41 L292.5 24.62 L293.5 25.08 L294.5 25.88 L295.5 25.65 L296.5 25.85 L297.5 25.71 L298.5 25.69 L299.5 26.11"/></svg><span class="cross"></span><span class="pt van"></span><span class="pt cl"></span><span class="end van" style="top:41.75%">Vanilla</span><span class="end cl" style="top:65.27%">CompLock</span></div><div class="xt"><span style="left:0.00%">0</span><span class="minor" style="left:16.67%">5</span><span style="left:33.33%">10</span><span class="minor" style="left:50.00%">15</span><span style="left:66.67%">20</span><span class="minor" style="left:83.33%">25</span><span style="left:100.00%">30 s</span></div></div>
+<div class="legend"><span><i class="van"></i>Vanilla</span><span><i class="cl"></i>CompLock</span></div>
+<figcaption>Mean frame time per 100 ms. Vanilla (the game without mods) and every option, both from round 3, in the first fight.</figcaption>
+</figure>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">One run</th><th class="num" scope="col">Vanilla</th><th class="num" scope="col">CompLock</th></tr></thead>
+<tbody>
+<tr><td>Frames in the window</td><td class="num">11,444</td><td class="num">17,637</td></tr>
+<tr><td>Average FPS</td><td class="num">381.5</td><td class="num">588.0</td></tr>
+<tr><td>1% low FPS</td><td class="num">177.2</td><td class="num">276.7</td></tr>
+<tr><td>Median frame time</td><td class="num">2.41 ms</td><td class="num">1.61 ms</td></tr>
+<tr><td>99th percentile frame time</td><td class="num">5.04 ms</td><td class="num">3.23 ms</td></tr>
+<tr><td>Slowest frame</td><td class="num">11.66 ms</td><td class="num">8.05 ms</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Test system</h3>
+<div class="table-wrap">
+<table>
+<tbody>
+<tr><td>CPU</td><td>AMD Ryzen 7 9800X3D</td></tr>
+<tr><td>GPU</td><td>AMD Radeon RX 9070</td></tr>
+<tr><td>Memory</td><td>32 GB</td></tr>
+<tr><td>OS</td><td>Arch Linux, kernel 7.2.8, Hyprland</td></tr>
+<tr><td>Graphics driver</td><td>Mesa 26.3.0-rc2 RADV</td></tr>
+<tr><td>Proton</td><td><a href="https://github.com/itchyfeetleech/deadlock-linux-optimizations" rel="noopener">GE-Proton11-11 with the QPC, lsteamclient, sync and socket patches from deadlock-linux-optimizations</a></td></tr>
+<tr><td>Display</td><td>Proton&#x27;s native Wayland driver, fullscreen, immediate presentation (no vsync), no frame cap</td></tr>
+<tr><td>Game</td><td>Deadlock 6861, Vulkan, 2560x1440</td></tr>
+<tr><td>Threads</td><td>Game main thread pinned to core 2, other game threads kept off core 2 and its SMT sibling</td></tr>
+<tr><td>Frame capture</td><td>MangoHud CSV log, every frame</td></tr>
+</tbody>
+</table>
+</div>
+
+</div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-about">
+      <a class="brand" href="/"><span>deadlockconfig.com</span></a>
+      <p>Competitive and performance focused Deadlock mods and gameinfo by jcStani and HoppCX.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Pages">
+
+<a href="/docs/hpbars/">HP Bar Builder</a>
+<a href="/docs/hitsound/">Hitsound Builder</a>
+<a href="/docs/benchmarks/" aria-current="page">Benchmarks</a>
+<a href="/docs/cvars/">CVAR Index</a>
+<a href="/docs/changelog/">Changelog</a>
+<a href="/docs/guide/">Install guide</a>
+<a href="/docs/about/">About</a>
+<a href="https://discord.gg/3XtAKEGwvm" rel="noopener">Discord</a>
+<a href="https://ko-fi.com/deadlockconfig" rel="noopener">Ko-fi</a>
+<a href="/docs/privacy/">Privacy</a>
+    </nav>
+  </div>
+</footer>
+<script src="bench.js?v=6e61efe284" defer></script>
+</body>
+</html>
