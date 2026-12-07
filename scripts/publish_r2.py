@@ -26,6 +26,8 @@ _EXTRA_MIME = {
     ".json": "application/json; charset=utf-8",
     ".gi": "text/plain; charset=utf-8",
     ".z": "application/octet-stream",
+    ".bin": "application/octet-stream",
+    ".vpk": "application/octet-stream",
 }
 
 
@@ -101,6 +103,7 @@ def publish_r2(
     bucket: str,
     parts_dir: Path | None,
     include_media: bool,
+    include_hpbars: bool = True,
     workers: int,
 ) -> dict[str, int]:
     data_dir = repo_dir / "data"
@@ -164,6 +167,28 @@ def publish_r2(
                     )
                     hitsound_count += 1
 
+        hpbars_count = 0
+        if include_hpbars:
+            base_vpk = repo_dir / "site" / "dl" / "game" / "citadel" / "addons" / "hpbars.vpk"
+            if base_vpk.is_file():
+                tasks.append(
+                    ("hpbars/base.vpk", base_vpk, "application/octet-stream", SHORT_CACHE)
+                )
+                hpbars_count += 1
+            scene_dir = repo_dir / "site" / "docs" / "hpbars" / "scene"
+            if scene_dir.is_dir():
+                for fpath in sorted(scene_dir.iterdir()):
+                    if fpath.is_file():
+                        tasks.append(
+                            (
+                                f"hpbars/scene/{fpath.name}",
+                                fpath,
+                                guess_content_type(fpath),
+                                IMMUTABLE_CACHE,
+                            )
+                        )
+                        hpbars_count += 1
+
         media_count = 0
         if include_media:
             img_dir = repo_dir / "site" / "docs" / "img"
@@ -205,6 +230,7 @@ def publish_r2(
         "media_count": media_count,
         "parts_count": parts_count,
         "hitsound_count": hitsound_count,
+        "hpbars_count": hpbars_count,
     }
 
 
@@ -214,6 +240,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--bucket", default="complock-mirror")
     parser.add_argument("--parts-dir")
     parser.add_argument("--no-media", action="store_true")
+    parser.add_argument("--no-hpbars", action="store_true")
     parser.add_argument("--workers", type=int, default=4)
     args = parser.parse_args(argv)
 
@@ -223,6 +250,7 @@ def main(argv: list[str] | None = None) -> int:
             bucket=args.bucket,
             parts_dir=Path(args.parts_dir).resolve() if args.parts_dir else None,
             include_media=not args.no_media,
+            include_hpbars=not args.no_hpbars,
             workers=args.workers,
         )
     except (PublishError, OSError, UnicodeDecodeError) as err:

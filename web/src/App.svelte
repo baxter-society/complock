@@ -320,6 +320,7 @@
       </p>
     </div>
     <nav class="nav-links" aria-label="Mirror endpoints">
+      <a href="/hpbars/">HP Bar Builder</a>
       <a href="/pack-data.json">pack-data.json</a>
       <a href="/meta.json">meta.json</a>
       <a href="/hitsound/presets.json">presets.json</a>

@@ -49,6 +49,15 @@ describe("complock-mirror Worker", () => {
     await env.MIRROR_BUCKET.put("hitsound/presets/quake-3.pcm", new Uint8Array([10, 20, 30, 40]), {
       httpMetadata: { contentType: "application/octet-stream" },
     });
+    await env.MIRROR_BUCKET.put("hpbars/base.vpk", new Uint8Array([0x34, 0x12, 0xaa, 0x55]), {
+      httpMetadata: { contentType: "application/octet-stream" },
+    });
+    await env.MIRROR_BUCKET.put("hpbars/scene/hero.e0ebd5b138.bin", new Uint8Array([1, 3, 5, 7]), {
+      httpMetadata: { contentType: "application/octet-stream" },
+    });
+    await env.MIRROR_BUCKET.put("hpbars/scene/digits.35c13dfb74.webp", new Uint8Array([82, 73, 70, 70]), {
+      httpMetadata: { contentType: "image/webp" },
+    });
   });
 
   it("returns 200 on /health", async () => {
@@ -162,5 +171,43 @@ describe("complock-mirror Worker", () => {
     expect(pcm.status).toBe(200);
     expect(pcm.headers.get("cache-control")).toContain("immutable");
     expect(new Uint8Array(await pcm.arrayBuffer())).toEqual(new Uint8Array([10, 20, 30, 40]));
+  });
+
+  it("serves hpbars redirect, Svelte app at /hpbars/, shared /assets/* bundles, base.vpk, and scene/* from R2", async () => {
+    const redir = await exports.default.fetch("https://example.com/hpbars", {
+      redirect: "manual",
+    });
+    expect(redir.status).toBe(301);
+    expect(redir.headers.get("location")).toBe("https://example.com/hpbars/");
+
+    const page = await exports.default.fetch("https://example.com/hpbars/");
+    expect(page.status).toBe(200);
+    expect(page.headers.get("content-type")).toContain("text/html");
+    const html = await page.text();
+    expect(html).toContain("HP Bar Builder");
+
+    const scriptMatch = /src="(\/assets\/[^"]+\.js)"/.exec(html);
+    expect(scriptMatch?.[1]).toBeTruthy();
+    const assetRes = await exports.default.fetch(`https://example.com${scriptMatch![1]}`);
+    expect(assetRes.status).toBe(200);
+
+    const baseVpk = await exports.default.fetch("https://example.com/hpbars/base.vpk");
+    expect(baseVpk.status).toBe(200);
+    expect(baseVpk.headers.get("content-type")).toBe("application/octet-stream");
+    expect(new Uint8Array(await baseVpk.arrayBuffer())).toEqual(new Uint8Array([0x34, 0x12, 0xaa, 0x55]));
+
+    const bin = await exports.default.fetch("https://example.com/hpbars/scene/hero.e0ebd5b138.bin");
+    expect(bin.status).toBe(200);
+    expect(bin.headers.get("content-type")).toBe("application/octet-stream");
+    expect(bin.headers.get("cache-control")).toContain("immutable");
+    expect(new Uint8Array(await bin.arrayBuffer())).toEqual(new Uint8Array([1, 3, 5, 7]));
+
+    const webp = await exports.default.fetch("https://example.com/hpbars/scene/digits.35c13dfb74.webp");
+    expect(webp.status).toBe(200);
+    expect(webp.headers.get("content-type")).toBe("image/webp");
+    expect(webp.headers.get("cache-control")).toContain("immutable");
+
+    const invalidScene = await exports.default.fetch("https://example.com/hpbars/scene/evil.js");
+    expect(invalidScene.status).toBe(404);
   });
 });

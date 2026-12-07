@@ -68,6 +68,16 @@ const STATIC_ROUTES: Record<string, RouteTarget> = {
     contentType: "application/json; charset=utf-8",
     cacheControl: SHORT_CACHE,
   },
+  "/hpbars/base.vpk": {
+    r2Key: "hpbars/base.vpk",
+    contentType: "application/octet-stream",
+    cacheControl: SHORT_CACHE,
+  },
+  "/dl/game/citadel/addons/hpbars.vpk": {
+    r2Key: "hpbars/base.vpk",
+    contentType: "application/octet-stream",
+    cacheControl: SHORT_CACHE,
+  },
 };
 
 const MEDIA_CONTENT_TYPES: Record<string, string> = {
@@ -168,6 +178,18 @@ function resolveRoute(pathname: string): RouteTarget | null {
     };
   }
 
+  if (pathname.startsWith("/hpbars/scene/")) {
+    const filename = pathname.slice("/hpbars/scene/".length);
+    if (!filename || filename.includes("/") || !/^[A-Za-z0-9._-]+\.(webp|bin)$/.test(filename)) {
+      return null;
+    }
+    return {
+      r2Key: `hpbars/scene/${filename}`,
+      contentType: filename.endsWith(".webp") ? "image/webp" : "application/octet-stream",
+      cacheControl: IMMUTABLE_CACHE,
+    };
+  }
+
   if (pathname.startsWith("/docs/img/")) {
     const rel = pathname.slice("/docs/img/".length);
     if (!rel || rel.endsWith("/")) {
@@ -263,6 +285,12 @@ export default {
         return Response.redirect(redirectUrl.toString(), 301);
       }
 
+      if (safePath === "/hpbars") {
+        const redirectUrl = new URL(url.toString());
+        redirectUrl.pathname = "/hpbars/";
+        return Response.redirect(redirectUrl.toString(), 301);
+      }
+
       const target = resolveRoute(safePath);
       if (target) {
         const response = await serveFromR2(request, env, target);
@@ -278,7 +306,11 @@ export default {
         return response;
       }
 
-      if (safePath.startsWith("/hitsound/")) {
+      if (
+        safePath.startsWith("/hitsound/") ||
+        safePath.startsWith("/hpbars/") ||
+        safePath.startsWith("/assets/")
+      ) {
         const assetRes = await env.ASSETS.fetch(request);
         console.log(
           JSON.stringify({

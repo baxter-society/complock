@@ -23,6 +23,8 @@ Designed to be **100% drop-in compatible** with `deadlockconfig.com` (simply swa
 | `GET /options.json`, `/gameinfo.gi`, `/manifest.json`, `/enhanced.json`, `/SHA256SUMS` | Direct config, manifest, enhanced HUD++ catalog, and checksum endpoints |
 | `GET /hitsound/` | Svelte 5 + `@ui-sdk/svelte` Hitsound Builder web app |
 | `GET /hitsound/presets.json`, `/hitsound/templates.json`, `/hitsound/presets/<slug>.pcm` | On-demand hitsound presets & Source 2 `.vsnd_c`/`.vsndevts_c` templates from R2 |
+| `GET /hpbars/` | Svelte 5 + `@ui-sdk/svelte` HP Bar Builder web app (3D WebGL stage + direct part editing) |
+| `GET /hpbars/base.vpk`, `/hpbars/scene/<file>` | On-demand base `hpbars.vpk` and 3D Hideout scene meshes/textures from R2 |
 | `GET /health` | Worker healthcheck (`{"ok":true,"service":"complock-mirror"}`) |
 
 To enable automatic R2 updates from `.github/workflows/sync.yml`, add these GitHub repository secrets in `luxus/complock-mirror`:
@@ -42,7 +44,7 @@ To enable automatic R2 updates from `.github/workflows/sync.yml`, add these GitH
 | `data/SHA256SUMS` | Sorted SHA-256 checksums for all `data/` files and `.z` pieces |
 | `site/` | Static mirror of `https://deadlockconfig.com/` (home, `/docs/*` pages, `/docs/hpbars/` 3D scene & base VPK, `/docs/hitsound/`, CSS/JS/fonts, and preview media) |
 | `patches/` | Optional Source 2 VPK v2 pak patching stage (`overlay/`, `remove.txt`, `patch.py` per pak — see `patches/README.md`) |
-| `web/` | Svelte 5 + `@ui-sdk/svelte` Hitsound Builder (`https://complock-mirror.luxus-1e2.workers.dev/hitsound/`) |
+| `web/` | Svelte 5 + `@ui-sdk/svelte` multi-page builders (`/hitsound/` + `/hpbars/`) |
 | `worker/` | Cloudflare Worker (`wrangler.jsonc`, `src/index.ts`, `@cloudflare/vitest-plugin` tests) |
 | `scripts/sync_complock.py` | Zero-dependency Python 3 sync & verification script |
 | `scripts/extract_hitsound_assets.py` | Extracts hitsound presets (`*.pcm`) and Source 2 templates into `data/hitsound/` |
