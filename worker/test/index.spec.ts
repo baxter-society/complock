@@ -23,14 +23,31 @@ describe("complock-mirror Worker", () => {
     await env.MIRROR_BUCKET.put("data/pack-data.json", SAMPLE_PACK, {
       httpMetadata: { contentType: "application/json; charset=utf-8" },
     });
+    await env.MIRROR_BUCKET.put("data/enhanced.json", JSON.stringify({ schema: 1, game: "6860" }), {
+      httpMetadata: { contentType: "application/json; charset=utf-8" },
+    });
     await env.MIRROR_BUCKET.put("data/gameinfo.gi", 'GameInfo { ConVars { fps_max "0" } }\n', {
       httpMetadata: { contentType: "text/plain; charset=utf-8" },
     });
     await env.MIRROR_BUCKET.put("dl/pack/hpbars.2e75dc886a.z", new Uint8Array([1, 2, 3, 4]), {
       httpMetadata: { contentType: "application/octet-stream" },
     });
+    await env.MIRROR_BUCKET.put("dl/pack/hud_enhanced.abcdef1234.z", new Uint8Array([5, 6, 7, 8]), {
+      httpMetadata: { contentType: "application/octet-stream" },
+    });
     await env.MIRROR_BUCKET.put("docs/img/hp-bars.webp", new Uint8Array([82, 73, 70, 70]), {
       httpMetadata: { contentType: "image/webp" },
+    });
+    await env.MIRROR_BUCKET.put(
+      "hitsound/presets.json",
+      JSON.stringify([{ id: "quake-3", name: "quake 3", file: "/hitsound/presets/quake-3.pcm" }]),
+      { httpMetadata: { contentType: "application/json; charset=utf-8" } },
+    );
+    await env.MIRROR_BUCKET.put("hitsound/templates.json", JSON.stringify({ vsnd: {}, events: {} }), {
+      httpMetadata: { contentType: "application/json; charset=utf-8" },
+    });
+    await env.MIRROR_BUCKET.put("hitsound/presets/quake-3.pcm", new Uint8Array([10, 20, 30, 40]), {
+      httpMetadata: { contentType: "application/octet-stream" },
     });
   });
 
@@ -53,6 +70,18 @@ describe("complock-mirror Worker", () => {
     const pack = await exports.default.fetch("https://example.com/pack-data.json");
     expect(pack.status).toBe(200);
     expect(await pack.text()).toBe(SAMPLE_PACK);
+
+    const enhanced = await exports.default.fetch("https://example.com/enhanced.json");
+    expect(enhanced.status).toBe(200);
+    expect(enhanced.headers.get("content-type")).toContain("application/json");
+    expect(await enhanced.json()).toEqual({ schema: 1, game: "6860" });
+
+    const enhancedPart = await exports.default.fetch(
+      "https://example.com/dl/pack/hud_enhanced.abcdef1234.z",
+    );
+    expect(enhancedPart.status).toBe(200);
+    expect(enhancedPart.headers.get("cache-control")).toContain("immutable");
+    expect(new Uint8Array(await enhancedPart.arrayBuffer())).toEqual(new Uint8Array([5, 6, 7, 8]));
 
     const gi = await exports.default.fetch("https://example.com/gameinfo.gi");
     expect(gi.status).toBe(200);
@@ -105,5 +134,33 @@ describe("complock-mirror Worker", () => {
 
     const missing = await exports.default.fetch("https://example.com/dl/pack/missing.123456.z");
     expect(missing.status).toBe(404);
+  });
+
+  it("serves hitsound R2 presets/templates, /hitsound redirect, and static Svelte app at /hitsound/", async () => {
+    const redir = await exports.default.fetch("https://example.com/hitsound", {
+      redirect: "manual",
+    });
+    expect(redir.status).toBe(301);
+    expect(redir.headers.get("location")).toBe("https://example.com/hitsound/");
+
+    const page = await exports.default.fetch("https://example.com/hitsound/");
+    expect(page.status).toBe(200);
+    expect(page.headers.get("content-type")).toContain("text/html");
+    expect(await page.text()).toContain("Hitsound Builder");
+
+    const presets = await exports.default.fetch("https://example.com/hitsound/presets.json");
+    expect(presets.status).toBe(200);
+    expect(await presets.json()).toEqual([
+      { id: "quake-3", name: "quake 3", file: "/hitsound/presets/quake-3.pcm" },
+    ]);
+
+    const templates = await exports.default.fetch("https://example.com/hitsound/templates.json");
+    expect(templates.status).toBe(200);
+    expect(await templates.json()).toEqual({ vsnd: {}, events: {} });
+
+    const pcm = await exports.default.fetch("https://example.com/hitsound/presets/quake-3.pcm");
+    expect(pcm.status).toBe(200);
+    expect(pcm.headers.get("cache-control")).toContain("immutable");
+    expect(new Uint8Array(await pcm.arrayBuffer())).toEqual(new Uint8Array([10, 20, 30, 40]));
   });
 });

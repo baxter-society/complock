@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "ui-sdk": {
+      "commit": "5afb3628d100420b117820a93b904d4a0212ab7f",
+      "computedHash": "1528778f4a86bf0550a44ccb18d69b2ecbbaef0f6ca528e5a23bbd77f2a7c87e",
+      "skillPath": "packages/core/skills/ui-sdk/SKILL.md",
+      "source": "vercel-labs/ui",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

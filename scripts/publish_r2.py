@@ -130,6 +130,40 @@ def publish_r2(
                 raise PublishError(f"Missing required data file: {fpath}")
             tasks.append((f"data/{name}", fpath, guess_content_type(fpath), SHORT_CACHE))
 
+        enhanced_path = data_dir / "enhanced.json"
+        if enhanced_path.is_file():
+            tasks.append(
+                (
+                    "data/enhanced.json",
+                    enhanced_path,
+                    guess_content_type(enhanced_path),
+                    SHORT_CACHE,
+                )
+            )
+
+        hitsound_dir = data_dir / "hitsound"
+        hitsound_count = 0
+        for hs_name in ["presets.json", "templates.json"]:
+            hs_file = hitsound_dir / hs_name
+            if hs_file.is_file():
+                tasks.append(
+                    (f"hitsound/{hs_name}", hs_file, "application/json; charset=utf-8", SHORT_CACHE)
+                )
+                hitsound_count += 1
+        hs_presets_dir = hitsound_dir / "presets"
+        if hs_presets_dir.is_dir():
+            for pcm_file in sorted(hs_presets_dir.glob("*.pcm")):
+                if pcm_file.is_file():
+                    tasks.append(
+                        (
+                            f"hitsound/presets/{pcm_file.name}",
+                            pcm_file,
+                            "application/octet-stream",
+                            IMMUTABLE_CACHE,
+                        )
+                    )
+                    hitsound_count += 1
+
         media_count = 0
         if include_media:
             img_dir = repo_dir / "site" / "docs" / "img"
@@ -170,6 +204,7 @@ def publish_r2(
         "uploaded": uploaded,
         "media_count": media_count,
         "parts_count": parts_count,
+        "hitsound_count": hitsound_count,
     }
 
 

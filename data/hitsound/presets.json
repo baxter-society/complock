@@ -1,0 +1,98 @@
+[
+  {
+    "id": "aimbeast",
+    "name": "aimbeast",
+    "file": "/hitsound/presets/aimbeast.pcm",
+    "bytes": 12144,
+    "durationMs": 138,
+    "sha256": "91adc1341acd1472bfffa14a598f3775e10fc003f40a992eaca47fbd302631bd"
+  },
+  {
+    "id": "bro",
+    "name": "bro",
+    "file": "/hitsound/presets/bro.pcm",
+    "bytes": 30110,
+    "durationMs": 341,
+    "sha256": "12b776004fd99eea11636f50c8598988a4efaeb9fa9527730dc1a313b7ccc3d6"
+  },
+  {
+    "id": "dink",
+    "name": "dink",
+    "file": "/hitsound/presets/dink.pcm",
+    "bytes": 7930,
+    "durationMs": 90,
+    "sha256": "39d9e78d553f0d38de912f18ce3c6a5f4e5869cad401933de290c51f4fc74e9a"
+  },
+  {
+    "id": "freedom",
+    "name": "freedom",
+    "file": "/hitsound/presets/freedom.pcm",
+    "bytes": 10524,
+    "durationMs": 119,
+    "sha256": "9e44bd8fe1c1ddfa90629848526c1e199990b92d856c8db50a635c4a6e901387"
+  },
+  {
+    "id": "minecraft",
+    "name": "minecraft",
+    "file": "/hitsound/presets/minecraft.pcm",
+    "bytes": 66150,
+    "durationMs": 750,
+    "sha256": "982b99f410077346c5b908e3350b1accb222eabc7b0793c9e5f9cb5b3d82c435"
+  },
+  {
+    "id": "ploop",
+    "name": "ploop",
+    "file": "/hitsound/presets/ploop.pcm",
+    "bytes": 18526,
+    "durationMs": 210,
+    "sha256": "8174ba11704fcdbe3efcff7d39567484affeffa840490caee73c52af2503cd2c"
+  },
+  {
+    "id": "pop",
+    "name": "pop",
+    "file": "/hitsound/presets/pop.pcm",
+    "bytes": 13314,
+    "durationMs": 151,
+    "sha256": "abe6462c9e0a3fcc627ac76be5295f80671f2d6ad894799bef8b8e179c45f708"
+  },
+  {
+    "id": "quake-3",
+    "name": "quake 3",
+    "file": "/hitsound/presets/quake-3.pcm",
+    "bytes": 12216,
+    "durationMs": 139,
+    "sha256": "bfdb2cf055db4c381117d4dc0600c650e6626405c04b3afc56f927d8471b0fdf"
+  },
+  {
+    "id": "quake-high",
+    "name": "quake high",
+    "file": "/hitsound/presets/quake-high.pcm",
+    "bytes": 22264,
+    "durationMs": 252,
+    "sha256": "825de61c4e450d56ca7c5f81f2067dd2819f135b13ff9d3551d661fe1237c6d5"
+  },
+  {
+    "id": "quetoo",
+    "name": "quetoo",
+    "file": "/hitsound/presets/quetoo.pcm",
+    "bytes": 12774,
+    "durationMs": 145,
+    "sha256": "9c2a565b6ba52d4c8b1ec8b70c2474160c2e52e4c5c7e2aaca62c72fd147f22a"
+  },
+  {
+    "id": "perc-808",
+    "name": "perc-808",
+    "file": "/hitsound/presets/perc-808.pcm",
+    "bytes": 2816,
+    "durationMs": 32,
+    "sha256": "f997af275af9c031c7eb7912a3c6bb96a931db35beaf1edc42d80f88e9bdf0db"
+  },
+  {
+    "id": "tin-can",
+    "name": "tin can",
+    "file": "/hitsound/presets/tin-can.pcm",
+    "bytes": 12202,
+    "durationMs": 138,
+    "sha256": "b8080eee7a7730a3366e9c43ad35f64b7fceadda9cf683108ba0e182e772cf20"
+  }
+]

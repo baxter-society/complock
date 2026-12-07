@@ -43,6 +43,11 @@ const STATIC_ROUTES: Record<string, RouteTarget> = {
     contentType: "application/json; charset=utf-8",
     cacheControl: SHORT_CACHE,
   },
+  "/enhanced.json": {
+    r2Key: "data/enhanced.json",
+    contentType: "application/json; charset=utf-8",
+    cacheControl: SHORT_CACHE,
+  },
   "/gameinfo.gi": {
     r2Key: "data/gameinfo.gi",
     contentType: "text/plain; charset=utf-8",
@@ -51,6 +56,16 @@ const STATIC_ROUTES: Record<string, RouteTarget> = {
   "/SHA256SUMS": {
     r2Key: "data/SHA256SUMS",
     contentType: "text/plain; charset=utf-8",
+    cacheControl: SHORT_CACHE,
+  },
+  "/hitsound/presets.json": {
+    r2Key: "hitsound/presets.json",
+    contentType: "application/json; charset=utf-8",
+    cacheControl: SHORT_CACHE,
+  },
+  "/hitsound/templates.json": {
+    r2Key: "hitsound/templates.json",
+    contentType: "application/json; charset=utf-8",
     cacheControl: SHORT_CACHE,
   },
 };
@@ -136,6 +151,18 @@ function resolveRoute(pathname: string): RouteTarget | null {
     }
     return {
       r2Key: `dl/pack/${filename}`,
+      contentType: "application/octet-stream",
+      cacheControl: IMMUTABLE_CACHE,
+    };
+  }
+
+  if (pathname.startsWith("/hitsound/presets/")) {
+    const filename = pathname.slice("/hitsound/presets/".length);
+    if (!filename || filename.includes("/") || !/^[a-z0-9-]+\.pcm$/.test(filename)) {
+      return null;
+    }
+    return {
+      r2Key: `hitsound/presets/${filename}`,
       contentType: "application/octet-stream",
       cacheControl: IMMUTABLE_CACHE,
     };
@@ -230,22 +257,41 @@ export default {
         return new Response(body, { status: 200, headers });
       }
 
-      const target = resolveRoute(safePath);
-      if (!target) {
-        return jsonError(404, "Not found");
+      if (safePath === "/hitsound") {
+        const redirectUrl = new URL(url.toString());
+        redirectUrl.pathname = "/hitsound/";
+        return Response.redirect(redirectUrl.toString(), 301);
       }
 
-      const response = await serveFromR2(request, env, target);
-      console.log(
-        JSON.stringify({
-          message: "served",
-          method: request.method,
-          path: safePath,
-          r2Key: target.r2Key,
-          status: response.status,
-        }),
-      );
-      return response;
+      const target = resolveRoute(safePath);
+      if (target) {
+        const response = await serveFromR2(request, env, target);
+        console.log(
+          JSON.stringify({
+            message: "served",
+            method: request.method,
+            path: safePath,
+            r2Key: target.r2Key,
+            status: response.status,
+          }),
+        );
+        return response;
+      }
+
+      if (safePath.startsWith("/hitsound/")) {
+        const assetRes = await env.ASSETS.fetch(request);
+        console.log(
+          JSON.stringify({
+            message: "served-asset",
+            method: request.method,
+            path: safePath,
+            status: assetRes.status,
+          }),
+        );
+        return assetRes;
+      }
+
+      return jsonError(404, "Not found");
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       console.error(

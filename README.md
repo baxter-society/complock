@@ -20,7 +20,9 @@ Designed to be **100% drop-in compatible** with `deadlockconfig.com` (simply swa
 | `GET /meta.json` | Compact build/hash metadata (`ETag` / `304` supported) |
 | `GET /pack-data.json` | Direct raw `pack-data.json` (no HTML scraping needed) |
 | `GET /pack-data.mirror.json` | `pack-data` with part URLs rewritten to GitHub Releases |
-| `GET /options.json`, `/gameinfo.gi`, `/manifest.json`, `/SHA256SUMS` | Direct config, manifest, and checksum endpoints |
+| `GET /options.json`, `/gameinfo.gi`, `/manifest.json`, `/enhanced.json`, `/SHA256SUMS` | Direct config, manifest, enhanced HUD++ catalog, and checksum endpoints |
+| `GET /hitsound/` | Svelte 5 + `@ui-sdk/svelte` Hitsound Builder web app |
+| `GET /hitsound/presets.json`, `/hitsound/templates.json`, `/hitsound/presets/<slug>.pcm` | On-demand hitsound presets & Source 2 `.vsnd_c`/`.vsndevts_c` templates from R2 |
 | `GET /health` | Worker healthcheck (`{"ok":true,"service":"complock-mirror"}`) |
 
 To enable automatic R2 updates from `.github/workflows/sync.yml`, add these GitHub repository secrets in `luxus/complock-mirror`:
@@ -40,10 +42,12 @@ To enable automatic R2 updates from `.github/workflows/sync.yml`, add these GitH
 | `data/SHA256SUMS` | Sorted SHA-256 checksums for all `data/` files and `.z` pieces |
 | `site/` | Static mirror of `https://deadlockconfig.com/` (home, `/docs/*` pages, `/docs/hpbars/` 3D scene & base VPK, `/docs/hitsound/`, CSS/JS/fonts, and preview media) |
 | `patches/` | Optional Source 2 VPK v2 pak patching stage (`overlay/`, `remove.txt`, `patch.py` per pak — see `patches/README.md`) |
+| `web/` | Svelte 5 + `@ui-sdk/svelte` Hitsound Builder (`https://complock-mirror.luxus-1e2.workers.dev/hitsound/`) |
 | `worker/` | Cloudflare Worker (`wrangler.jsonc`, `src/index.ts`, `@cloudflare/vitest-plugin` tests) |
 | `scripts/sync_complock.py` | Zero-dependency Python 3 sync & verification script |
+| `scripts/extract_hitsound_assets.py` | Extracts hitsound presets (`*.pcm`) and Source 2 templates into `data/hitsound/` |
 | `scripts/vpk_patch.py` | Pure Python 3 Source 2 VPK v2 reader, builder, splitter, and patch runner |
-| `scripts/publish_r2.py` | Uploads `index.html`, `data/*`, preview media, and `.z` parts to R2 via Wrangler |
+| `scripts/publish_r2.py` | Uploads `index.html`, `data/*`, `hitsound/*`, preview media, and `.z` parts to R2 via Wrangler |
 
 ## Pak Patching Pipeline (`patches/`)
 
@@ -74,6 +78,9 @@ python3 scripts/publish_r2.py --repo-dir . --parts-dir .work/parts --bucket comp
 # Run Python unit tests
 python3 -m unittest discover -s scripts -p 'test_*.py' -v
 
-# Typecheck, test, and deploy the Worker
+# Check, test, and build the Svelte Hitsound Builder
+cd web && npm run check && npm test && npm run build
+
+# Typecheck, test, and deploy the Worker (requires web/dist built first)
 cd worker && npm run typecheck && npm test && npm run deploy
 ```
