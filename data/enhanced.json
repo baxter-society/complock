@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "game": "6860",
+  "fetched": "2026-12-06",
+  "mirror_repo": "luxus/complock-mirror",
+  "release_tag": "packs-b6860-9b4c20c2",
+  "patches_sha256": "0367f6ee571af3a2fdc3718f622a14cdf23723ab5881c90de988885c4da7311d",
+  "enhancements": [
+    {
+      "id": "noZiplineBuff",
+      "title": "Hide Zipline Boost Buff",
+      "desc": "Adds an in-game HUD++ toggle to hide the Zipline Boost buff duration indicator."
+    },
+    {
+      "id": "mmIcon",
+      "title": "Minimap Hero Icon Size",
+      "desc": "Adds a 60%-160% slider in the HUD++ Minimap tab to scale hero icons."
+    },
+    {
+      "id": "mmElev",
+      "title": "Minimap Hero Elevation",
+      "desc": "Adds a HUD++ Minimap toggle showing green up or orange down arrows for heroes above or below your level."
+    }
+  ],
+  "hud": {
+    "default": {
+      "title": "HUD++ (Enhanced)",
+      "upstream_pak": "hud.vpk",
+      "upstream_crc": 1051024715,
+      "parts": [
+        {
+          "name": "pak01_dir.vpk",
+          "size": 5923085,
+          "crc": 69574830,
+          "csize": 864523,
+          "url": "/dl/pack/hud_enhanced.53888b7095.z",
+          "uncompressed_sha256": "53888b70958f84c2ed2cd0542a671397c204f6acbce891b1493ee4d95c71bf58",
+          "pieces": [
+            {
+              "source_url": "/dl/pack/hud_enhanced.53888b7095.z",
+              "filename": "hud_enhanced.53888b7095.z",
+              "size": 864523,
+              "sha256": "c6cf4d8c84a3e98b3df800e66033af6463015d359d970c7d55b24074f59a6ddf",
+              "release_url": "https://github.com/luxus/complock-mirror/releases/download/packs-b6860-9b4c20c2/hud_enhanced.53888b7095.z"
+            }
+          ]
+        }
+      ]
+    },
+    "variants": {
+      "nodamage": {
+        "title": "HUD++ with hidden damage numbers (Enhanced)",
+        "upstream_pak": "hud_nodamage.vpk",
+        "upstream_crc": 2344398369,
+        "parts": [
+          {
+            "name": "pak01_dir.vpk",
+            "size": 5924481,
+            "crc": 3663581820,
+            "csize": 864843,
+            "url": "/dl/pack/hud_nodamage_enhanced.b1cf36bbf0.z",
+            "uncompressed_sha256": "b1cf36bbf011869159eea3f612148f6714c53753409965c73370b892c99bf9ea",
+            "pieces": [
+              {
+                "source_url": "/dl/pack/hud_nodamage_enhanced.b1cf36bbf0.z",
+                "filename": "hud_nodamage_enhanced.b1cf36bbf0.z",
+                "size": 864843,
+                "sha256": "9ca8fdffe243936fb7a7f0db3536fbcae11455e0b4af7091fdaef56fa837da7f",
+                "release_url": "https://github.com/luxus/complock-mirror/releases/download/packs-b6860-9b4c20c2/hud_nodamage_enhanced.b1cf36bbf0.z"
+              }
+            ]
+          }
+        ]
+      },
+      "vanilla": {
+        "title": "HUD++ with vanilla damage numbers (Enhanced)",
+        "upstream_pak": "hud_vanilla.vpk",
+        "upstream_crc": 2364015967,
+        "parts": [
+          {
+            "name": "pak01_dir.vpk",
+            "size": 5923399,
+            "crc": 738918290,
+            "csize": 864651,
+            "url": "/dl/pack/hud_vanilla_enhanced.26d7e7eb19.z",
+            "uncompressed_sha256": "26d7e7eb19692e459dc93c42ca5df9ec83272229c20db7892563bdb3c42b1840",
+            "pieces": [
+              {
+                "source_url": "/dl/pack/hud_vanilla_enhanced.26d7e7eb19.z",
+                "filename": "hud_vanilla_enhanced.26d7e7eb19.z",
+                "size": 864651,
+                "sha256": "757126b9f736ce5b78b5d07192278817b95834f971a8476c09623bc5e3b372d0",
+                "release_url": "https://github.com/luxus/complock-mirror/releases/download/packs-b6860-9b4c20c2/hud_vanilla_enhanced.26d7e7eb19.z"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

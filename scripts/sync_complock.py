@@ -749,6 +749,93 @@ def _parts_match_previous(
     return True
 
 
+def _enhanced_entries(enhanced_obj: dict[str, Any]) -> list[dict[str, Any]]:
+    hud_obj = enhanced_obj.get("hud")
+    if not isinstance(hud_obj, dict):
+        return []
+    entries: list[dict[str, Any]] = []
+    if isinstance(hud_obj.get("default"), dict):
+        entries.append(hud_obj["default"])
+    variants = hud_obj.get("variants")
+    if isinstance(variants, dict):
+        for k in sorted(variants):
+            if isinstance(variants[k], dict):
+                entries.append(variants[k])
+    return entries
+
+
+def _enhanced_entry_valid(entry: Any, expected_pak: str, expected_crc: int) -> bool:
+    if not isinstance(entry, dict):
+        return False
+    if entry.get("upstream_pak") != expected_pak or entry.get("upstream_crc") != expected_crc:
+        return False
+    parts = entry.get("parts")
+    if not isinstance(parts, list) or len(parts) != 1:
+        return False
+    part = parts[0]
+    if not isinstance(part, dict) or not part.get("uncompressed_sha256"):
+        return False
+    pieces = part.get("pieces")
+    if not isinstance(pieces, list) or not pieces:
+        return False
+    return all(
+        isinstance(piece, dict) and piece.get("sha256") and piece.get("size") and piece.get("filename")
+        for piece in pieces
+    )
+
+
+def _enhanced_matches_previous(
+    pack_data: dict[str, Any],
+    prev_enhanced: dict[str, Any] | None,
+    patches_sha256: str,
+    mirror_repo: str,
+) -> bool:
+    if not prev_enhanced or not prev_enhanced.get("release_tag"):
+        return False
+    if prev_enhanced.get("schema") != SCHEMA_VERSION:
+        return False
+    if prev_enhanced.get("game") != pack_data.get("game"):
+        return False
+    if prev_enhanced.get("mirror_repo") != mirror_repo:
+        return False
+    if prev_enhanced.get("patches_sha256") != patches_sha256:
+        return False
+
+    hud_base = next(
+        (b for b in pack_data.get("base", []) if isinstance(b, dict) and b.get("id") == "hud"),
+        None,
+    )
+    if not isinstance(hud_base, dict):
+        return False
+    files = pack_data.get("files") or {}
+    hud_obj = prev_enhanced.get("hud")
+    if not isinstance(hud_obj, dict):
+        return False
+
+    def_pak = hud_base.get("pak")
+    if not isinstance(def_pak, str) or def_pak not in files:
+        return False
+    def_parts = files[def_pak].get("parts") or []
+    if len(def_parts) != 1:
+        return False
+    if not _enhanced_entry_valid(hud_obj.get("default"), def_pak, def_parts[0]["crc"]):
+        return False
+
+    expected_variants = hud_base.get("variants") or {}
+    prev_variants = hud_obj.get("variants")
+    if not isinstance(prev_variants, dict) or set(expected_variants) != set(prev_variants):
+        return False
+    for flag, pak_name in expected_variants.items():
+        if not isinstance(pak_name, str) or pak_name not in files:
+            return False
+        v_parts = files[pak_name].get("parts") or []
+        if len(v_parts) != 1:
+            return False
+        if not _enhanced_entry_valid(prev_variants.get(flag), pak_name, v_parts[0]["crc"]):
+            return False
+    return True
+
+
 def _apply_site_tree(site_dir: Path, site_files: dict[str, bytes]) -> bool:
     """Write changed files under `site_dir` and prune stale files. Return True if anything changed."""
     changed = False
@@ -800,9 +887,16 @@ def sync_mirror(
     site_dir = repo_dir / "site"
     active_patches_dir = patches_dir if patches_dir is not None else (repo_dir / "patches")
     patches_active = vpk_patch.has_active_patches(active_patches_dir)
+    enhanced_active = vpk_patch.has_enhanced_hud_patch(active_patches_dir)
+    enhanced_patches_sha = (
+        vpk_patch.compute_patch_dir_sha256(active_patches_dir / vpk_patch.ENHANCED_HUD_DIR_NAME)
+        if enhanced_active
+        else ""
+    )
 
     prev_meta = _load_json_if_exists(data_dir / "meta.json")
     prev_manifest = _load_json_if_exists(data_dir / "manifest.json")
+    prev_enhanced = _load_json_if_exists(data_dir / "enhanced.json")
 
     homepage_raw = active_fetch("/", MAX_HTML_BYTES)
     raw_pack_bytes, pack_data = extract_pack_data_bytes(homepage_raw)
@@ -810,18 +904,26 @@ def sync_mirror(
     game = pack_data["game"]
 
     collected_parts = collect_pack_parts(pack_data)
+    enhanced_unchanged = (not enhanced_active and prev_enhanced is None) or (
+        enhanced_active
+        and _enhanced_matches_previous(pack_data, prev_enhanced, enhanced_patches_sha, mirror_repo)
+    )
     parts_unchanged = (
         not force_download
         and not patches_active
+        and enhanced_unchanged
         and prev_manifest is not None
         and prev_manifest.get("mirror_repo") == mirror_repo
         and _parts_match_previous(collected_parts, prev_manifest)
     )
 
+    enhanced_obj: dict[str, Any] | None = None
     if parts_unchanged and prev_manifest is not None:
         release_tag = str(prev_manifest["release_tag"])
         parts_sha256 = str(prev_manifest["parts_sha256"])
         manifest_parts = copy.deepcopy(prev_manifest["parts"])
+        if enhanced_active and prev_enhanced is not None:
+            enhanced_obj = copy.deepcopy(prev_enhanced)
         release_needed = force_release
     else:
         parts_dir.mkdir(parents=True, exist_ok=True)
@@ -877,12 +979,62 @@ def sync_mirror(
                 }
             )
 
+        if enhanced_active:
+            built_enhanced = vpk_patch.build_enhanced_hud_paks(
+                pack_data, parts_dir, active_patches_dir
+            )
+            for entry in _enhanced_entries(built_enhanced):
+                part = entry["parts"][0]
+                piece_paths = [parts_dir / piece["filename"] for piece in part["pieces"]]
+                uncompressed_sha, piece_records = verify_part_pieces(
+                    piece_paths,
+                    expected_size=part["size"],
+                    expected_csize=part["csize"],
+                    expected_crc=part["crc"],
+                    first_url=part["pieces"][0]["source_url"],
+                )
+                if uncompressed_sha != part["uncompressed_sha256"]:
+                    raise SyncError(
+                        f"Enhanced HUD uncompressed SHA mismatch for {entry['upstream_pak']}"
+                    )
+                for expected_piece, rec in zip(part["pieces"], piece_records):
+                    if expected_piece["sha256"] != rec["sha256"]:
+                        raise SyncError(
+                            f"Enhanced HUD compressed SHA mismatch for {expected_piece['filename']}"
+                        )
+                    piece_digests.append((rec["filename"], rec["sha256"]))
+
+            enhanced_fetched = today
+            if (
+                enhanced_unchanged
+                and prev_enhanced is not None
+                and isinstance(prev_enhanced.get("fetched"), str)
+                and prev_enhanced["fetched"]
+            ):
+                enhanced_fetched = prev_enhanced["fetched"]
+            enhanced_obj = {
+                "schema": SCHEMA_VERSION,
+                "game": game,
+                "fetched": enhanced_fetched,
+                "mirror_repo": mirror_repo,
+                "release_tag": "",
+                "patches_sha256": built_enhanced["patches_sha256"],
+                "enhancements": built_enhanced["enhancements"],
+                "hud": built_enhanced["hud"],
+            }
+
         parts_sha256 = compute_parts_sha256(piece_digests)
         release_tag = f"packs-b{game}-{parts_sha256[:8]}"
         release_base = f"https://github.com/{mirror_repo}/releases/download/{release_tag}"
         for part in verified_parts:
             for piece in part["pieces"]:
                 piece["release_url"] = f"{release_base}/{piece['filename']}"
+        if enhanced_obj is not None:
+            enhanced_obj["release_tag"] = release_tag
+            for entry in _enhanced_entries(enhanced_obj):
+                for part in entry["parts"]:
+                    for piece in part["pieces"]:
+                        piece["release_url"] = f"{release_base}/{piece['filename']}"
         manifest_parts = verified_parts
         prev_tag = prev_manifest.get("release_tag") if prev_manifest else None
         release_needed = force_release or (prev_tag != release_tag)
@@ -948,20 +1100,34 @@ def sync_mirror(
     for part in manifest_parts:
         for piece in part["pieces"]:
             sum_entries.append((piece["filename"], piece["sha256"]))
-    sha256sums_bytes = format_sha256sums(sum_entries).encode("utf-8")
 
-    data_changed = False
-    for rel_name, payload in [
+    write_files: list[tuple[str, bytes]] = [
         ("pack-data.json", raw_pack_bytes),
         ("pack-data.mirror.json", mirror_pack_bytes),
         ("options.json", options_bytes),
         ("gameinfo.gi", gameinfo_bytes),
         ("meta.json", meta_bytes),
         ("manifest.json", manifest_bytes),
-        ("SHA256SUMS", sha256sums_bytes),
-    ]:
+    ]
+    if enhanced_obj is not None:
+        enhanced_bytes = (json.dumps(enhanced_obj, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+        sum_entries.append(("enhanced.json", sha256_hex(enhanced_bytes)))
+        for entry in _enhanced_entries(enhanced_obj):
+            for part in entry.get("parts", []):
+                for piece in part.get("pieces", []):
+                    sum_entries.append((piece["filename"], piece["sha256"]))
+        write_files.append(("enhanced.json", enhanced_bytes))
+
+    sha256sums_bytes = format_sha256sums(sum_entries).encode("utf-8")
+    write_files.append(("SHA256SUMS", sha256sums_bytes))
+
+    data_changed = False
+    for rel_name, payload in write_files:
         if write_atomic(data_dir / rel_name, payload):
             data_changed = True
+    if enhanced_obj is None and (data_dir / "enhanced.json").is_file():
+        (data_dir / "enhanced.json").unlink()
+        data_changed = True
 
     site_changed = _apply_site_tree(site_dir, site_files)
 
@@ -1053,6 +1219,30 @@ def verify_mirror(*, repo_dir: Path, parts_dir: Path | None = None) -> dict[str,
             if sums_map.get(fname) != piece["sha256"]:
                 raise SyncError(f"SHA256SUMS mismatch for part piece {fname}")
             piece_digests.append((fname, piece["sha256"]))
+
+    enhanced_path = data_dir / "enhanced.json"
+    enhanced_obj: dict[str, Any] | None = None
+    if enhanced_path.is_file():
+        enhanced_obj = json.loads(enhanced_path.read_text(encoding="utf-8"))
+        if not isinstance(enhanced_obj, dict):
+            raise SyncError("Expected JSON object in data/enhanced.json")
+        if enhanced_obj.get("schema") != SCHEMA_VERSION:
+            raise SyncError("Unsupported schema in data/enhanced.json")
+        if enhanced_obj.get("game") != pack_data["game"]:
+            raise SyncError("game build mismatch in data/enhanced.json")
+        if enhanced_obj.get("release_tag") != manifest.get("release_tag"):
+            raise SyncError("release_tag mismatch between data/enhanced.json and manifest.json")
+        actual_enh = sha256_file(enhanced_path)
+        if sums_map.get("enhanced.json") != actual_enh:
+            raise SyncError("SHA256SUMS mismatch for enhanced.json")
+        for entry in _enhanced_entries(enhanced_obj):
+            for part in entry.get("parts", []):
+                for piece in part.get("pieces", []):
+                    fname = piece["filename"]
+                    if sums_map.get(fname) != piece["sha256"]:
+                        raise SyncError(f"SHA256SUMS mismatch for enhanced piece {fname}")
+                    piece_digests.append((fname, piece["sha256"]))
+
     if compute_parts_sha256(piece_digests) != manifest.get("parts_sha256"):
         raise SyncError("parts_sha256 mismatch in manifest.json")
 
@@ -1089,6 +1279,27 @@ def verify_mirror(*, repo_dir: Path, parts_dir: Path | None = None) -> dict[str,
                 if expected_piece["sha256"] != actual_piece["sha256"]:
                     raise SyncError(f"Compressed SHA-256 mismatch for {expected_piece['filename']}")
             verified_parts += 1
+        if enhanced_obj is not None:
+            for entry in _enhanced_entries(enhanced_obj):
+                for part in entry.get("parts", []):
+                    piece_paths = [parts_dir / piece["filename"] for piece in part["pieces"]]
+                    uncompressed_sha, piece_records = verify_part_pieces(
+                        piece_paths,
+                        expected_size=part["size"],
+                        expected_csize=part["csize"],
+                        expected_crc=part["crc"],
+                        first_url=part["pieces"][0]["source_url"],
+                    )
+                    if uncompressed_sha != part["uncompressed_sha256"]:
+                        raise SyncError(
+                            f"Enhanced HUD uncompressed SHA-256 mismatch for {entry.get('upstream_pak')}"
+                        )
+                    for expected_piece, actual_piece in zip(part["pieces"], piece_records):
+                        if expected_piece["sha256"] != actual_piece["sha256"]:
+                            raise SyncError(
+                                f"Enhanced HUD compressed SHA-256 mismatch for {expected_piece['filename']}"
+                            )
+                    verified_parts += 1
 
     return {
         "game": meta["game"],

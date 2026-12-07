@@ -5,8 +5,8 @@
   "source": "https://deadlockconfig.com/",
   "source_sha256": "facf225a3895fdceb37ccbdff7a4eaa0c8a176afa498ae0d2b7bcbb3b95c4de0",
   "mirror_repo": "luxus/complock-mirror",
-  "release_tag": "packs-b6860-7873798d",
-  "parts_sha256": "7873798ddab76c517cc4c704d64d1709ed089bed0fe7118ee056d00b2ce5f78c",
+  "release_tag": "packs-b6860-9b4c20c2",
+  "parts_sha256": "9b4c20c25f685be4fa5fec0c2ed1e7c0f108f24081ec5ae5d68ad2f0e8a82ba0",
   "parts": [
     {
       "pak": "hud.vpk",
@@ -21,7 +21,7 @@
           "filename": "hud.ce44e80c3b.z",
           "size": 852212,
           "sha256": "b618b2c4ec8846b5627380d2f5a1fc93e3bf0fda4dcb3b8af0b19329c39cdefa",
-          "release_url": "https://github.com/luxus/complock-mirror/releases/download/packs-b6860-7873798d/hud.ce44e80c3b.z"
+          "release_url": "https://github.com/luxus/complock-mirror/releases/download/packs-b6860-9b4c20c2/hud.ce44e80c3b.z"
         }
       ]
     },
@@ -38,7 +38,7 @@
           "filename": "hud_nodamage.053c47d600.z",
           "size": 852522,
           "sha256": "021f604f0378a1e4c6521579b61e8668db6a5e408eb204abe7e96c6f44c3bfc6",
-          "release_url": "https://github.com/luxus/complock-mirror/releases/download/packs-b6860-7873798d/hud_nodamage.053c47d600.z"
+          "release_url": "https://github.com/luxus/complock-mirror/releases/download/packs-b6860-9b4c20c2/hud_nodamage.053c47d600.z"
         }
       ]
     },
@@ -55,7 +55,7 @@
           "filename": "hud_vanilla.890520082b.z",
           "size": 852342,
           "sha256": "00ff5c48dc9ad598c83d3d2c35b8a3b3476d49bb55b4495b580cac8de88e6877",
-          "release_url": "https://github.com/luxus/complock-mirror/releases/download/packs-b6860-7873798d/hud_vanilla.890520082b.z"
+          "release_url": "https://github.com/luxus/complock-mirror/releases/download/packs-b6860-9b4c20c2/hud_vanilla.890520082b.z"
         }
       ]
     },
@@ -72,7 +72,7 @@
           "filename": "soundcap.af99a150bd.z",
           "size": 7611,
           "sha256": "e2695868885fdb03a0b97be7bb550dbf5d88edc6c82b62723562b8fa910f8891",
-          "release_url": "https://github.com/luxus/complock-mirror/releases/download/packs-b6860-7873798d/soundcap.af99a150bd.z"
+          "release_url": "https://github.com/luxus/complock-mirror/releases/download/packs-b6860-9b4c20c2/soundcap.af99a150bd.z"
         }
       ]
     },
@@ -89,7 +89,7 @@
           "filename": "particlepruning_stocktracers.fd2a06beb7.z",
           "size": 2818436,
           "sha256": "0db5bbe5ec37229301ec84616f0a0b156f732f2c74612941f0f9ccca2fd1ba3b",
-          "release_url": "https://github.com/luxus/complock-mirror/releases/download/packs-b6860-7873798d/particlepruning_stocktracers.fd2a06beb7.z"
+          "release_url": "https://github.com/luxus/complock-mirror/releases/download/packs-b6860-9b4c20c2/particlepruning_stocktracers.fd2a06beb7.z"
         }
       ]
     },
@@ -106,7 +106,7 @@
           "filename": "particlepruning.3848b0e509.z",
           "size": 3526214,
           "sha256": "ce4ad5fe211cb0f92ced9559035a4da7daf0b2d1e89081a5bf794d6baae2130c",
-          "release_url": "https://github.com/luxus/complock-mirror/releases/download/packs-b6860-7873798d/particlepruning.3848b0e509.z"
+          "release_url": "https://github.com/luxus/complock-mirror/releases/download/packs-b6860-9b4c20c2/particlepruning.3848b0e509.z"
         }
       ]
     },
@@ -123,7 +123,7 @@
           "filename": "lowdetailmap.d783db56c1.z",
           "size": 13443887,
           "sha256": "be686170cfc9c2acd333b06eedb5b4a2640134bbab63d0d1b5c2a4b32be958d9",
-          "release_url": "https://github.com/luxus/complock-mirror/releases/download/packs-b6860-7873798d/lowdetailmap.d783db56c1.z"
+          "release_url": "https://github.com/luxus/complock-mirror/releases/download/packs-b6860-9b4c20c2/lowdetailmap.d783db56c1.z"
         }
       ]
     },
@@ -140,7 +140,7 @@
           "filename": "brighterlighting.ce005dc32d.z",
           "size": 32867,
           "sha256": "88adb46655dec7bd4fff993c4672d49a53953adbb0f2bac4d617a8b88d118661",
-          "release_url": "https://github.com/luxus/complock-mirror/releases/download/packs-b6860-7873798d/brighterlighting.ce005dc32d.z"
+          "release_url": "https://github.com/luxus/complock-mirror/releases/download/packs-b6860-9b4c20c2/brighterlighting.ce005dc32d.z"
         }
       ]
     },
@@ -157,14 +157,14 @@
           "filename": "nocloth_dir.62652119c3.0.z",
           "size": 53902315,
           "sha256": "f569a9d40f7f60f83f7908b02598b0eea81bcb4a62635b711464b98533560d64",
-          "release_url": "https://github.com/luxus/complock-mirror/releases/download/packs-b6860-7873798d/nocloth_dir.62652119c3.0.z"
+          "release_url": "https://github.com/luxus/complock-mirror/releases/download/packs-b6860-9b4c20c2/nocloth_dir.62652119c3.0.z"
         },
         {
           "source_url": "/dl/pack/nocloth_dir.62652119c3.1.z",
           "filename": "nocloth_dir.62652119c3.1.z",
           "size": 53902315,
           "sha256": "f5869e4c2425649fa617552e66bbd13ccb73cdb96161a311d69754723808df5c",
-          "release_url": "https://github.com/luxus/complock-mirror/releases/download/packs-b6860-7873798d/nocloth_dir.62652119c3.1.z"
+          "release_url": "https://github.com/luxus/complock-mirror/releases/download/packs-b6860-9b4c20c2/nocloth_dir.62652119c3.1.z"
         }
       ]
     },
@@ -181,7 +181,7 @@
           "filename": "hpbars.2e75dc886a.z",
           "size": 6878,
           "sha256": "93917def8b73cc3f02d04c8162630204180c529e4d1dfc7e29eede44857c8634",
-          "release_url": "https://github.com/luxus/complock-mirror/releases/download/packs-b6860-7873798d/hpbars.2e75dc886a.z"
+          "release_url": "https://github.com/luxus/complock-mirror/releases/download/packs-b6860-9b4c20c2/hpbars.2e75dc886a.z"
         }
       ]
     }

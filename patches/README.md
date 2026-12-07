@@ -1,8 +1,12 @@
 # CompLock Pak Patching (`patches/`)
 
-When this directory contains no active pak patches (its default state), `scripts/sync_complock.py` keeps upstream `pack-data.json` and `.z` files **byte-for-byte identical** to `deadlockconfig.com`.
+## Side-by-Side Enhanced HUD++ (`patches/hud_enhanced/`)
 
-To patch a specific pak on future syncs, create `patches/<pak_name>/` matching a key in `pack-data.json`'s `files` object (for example `patches/hpbars.vpk/` or `patches/hud.vpk/`):
+When `patches/hud_enhanced/patch.py` is present, `scripts/sync_complock.py` keeps all upstream `pack-data.json` and `hud*.z` files **byte-for-byte untouched** while building side-by-side `hud*_enhanced.<sha10>.z` variants and writing `data/enhanced.json` (served at `/enhanced.json`).
+
+## In-Place Pak Patching (`patches/<pak_name>/`)
+
+To patch an upstream pak in place, create `patches/<pak_name>/` matching a key in `pack-data.json`'s `files` object (for example `patches/hpbars.vpk/`):
 
 - `overlay/<internal_vpk_path>`: Files placed here overwrite or add entries inside the unpacked Source 2 VPK (e.g., `patches/hpbars.vpk/overlay/panorama/styles/unit_status_v2.vcss_c`).
 - `remove.txt`: One internal VPK path per line to delete (`#` comments and blank lines ignored).

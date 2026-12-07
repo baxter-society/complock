@@ -24,6 +24,7 @@ VPK_HEADER_LEN = 28
 VPK_INLINE_ARCHIVE = 0x7FFF
 VPK_ENTRY_TERMINATOR = 0xFFFF
 DEFAULT_MAX_PIECE_BYTES = 52 * 1024 * 1024
+ENHANCED_HUD_DIR_NAME = "hud_enhanced"
 
 
 class VpkPatchError(Exception):
@@ -234,10 +235,39 @@ def _pak_patch_is_active(pak_dir: Path) -> bool:
 
 
 def has_active_patches(patches_dir: Path) -> bool:
-    """Return True iff `patches_dir` defines at least one active pak patch."""
+    """Return True iff `patches_dir` defines at least one active in-place pak patch."""
     if not patches_dir.is_dir():
         return False
-    return any(_pak_patch_is_active(child) for child in patches_dir.iterdir() if child.is_dir())
+    return any(
+        child.name != ENHANCED_HUD_DIR_NAME and _pak_patch_is_active(child)
+        for child in patches_dir.iterdir()
+        if child.is_dir()
+    )
+
+
+def has_enhanced_hud_patch(patches_dir: Path) -> bool:
+    """Return True iff `patches/hud_enhanced/patch.py` exists."""
+    return (patches_dir / ENHANCED_HUD_DIR_NAME / "patch.py").is_file()
+
+
+def compute_patch_dir_sha256(patch_dir: Path) -> str:
+    """Compute a deterministic SHA-256 over all source files in `patch_dir`."""
+    h = hashlib.sha256()
+    if not patch_dir.is_dir():
+        return h.hexdigest().lower()
+    files: list[tuple[str, Path]] = []
+    for path in patch_dir.rglob("*"):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(patch_dir).as_posix()
+        if "__pycache__" in path.parts or rel.endswith(".pyc"):
+            continue
+        files.append((rel, path))
+    for rel, path in sorted(files, key=lambda item: item[0]):
+        data = path.read_bytes()
+        h.update(f"{rel}:{len(data)}\n".encode("utf-8"))
+        h.update(data)
+    return h.hexdigest().lower()
 
 
 def _base_stem_from_url(first_url: str) -> str:
@@ -254,13 +284,17 @@ def _base_stem_from_url(first_url: str) -> str:
     return stem
 
 
-def _load_transform(patch_py: Path) -> Any:
+def _load_patch_module(patch_py: Path) -> Any:
     spec = importlib.util.spec_from_file_location("complock_pak_patch", str(patch_py))
     if spec is None or spec.loader is None:
         raise VpkPatchError(f"Cannot load patch module: {patch_py}")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return getattr(module, "transform", None)
+    return module
+
+
+def _load_transform(patch_py: Path) -> Any:
+    return getattr(_load_patch_module(patch_py), "transform", None)
 
 
 def apply_pak_patches(
@@ -278,6 +312,8 @@ def apply_pak_patches(
     any_modified = False
 
     for pak_name, pak_obj in patched["files"].items():
+        if pak_name == ENHANCED_HUD_DIR_NAME:
+            continue
         pak_dir = patches_dir / pak_name
         if not _pak_patch_is_active(pak_dir):
             continue
@@ -341,3 +377,154 @@ def apply_pak_patches(
         any_modified = True
 
     return patched, any_modified
+
+
+def _build_one_enhanced_pak(
+    pak_name: str,
+    pak_obj: dict[str, Any],
+    parts_dir: Path,
+    transform_fn: Any,
+    *,
+    max_piece_bytes: int,
+) -> dict[str, Any]:
+    parts = pak_obj.get("parts") or []
+    if len(parts) != 1:
+        raise VpkPatchError(
+            f"HUD pak {pak_name!r} has {len(parts)} parts; enhanced builder expects 1 part"
+        )
+    upstream_part = parts[0]
+    raw_urls = upstream_part["url"]
+    urls = [raw_urls] if isinstance(raw_urls, str) else list(raw_urls)
+    piece_paths = [parts_dir / u.rsplit("/", 1)[-1] for u in urls]
+    vpk_bytes = decompress_pieces(piece_paths)
+    entries = read_vpk(vpk_bytes)
+
+    result = transform_fn(entries)
+    if isinstance(result, dict):
+        entries = result
+
+    rebuilt_vpk = build_vpk(entries)
+    new_size = len(rebuilt_vpk)
+    new_crc = zlib.crc32(rebuilt_vpk) & 0xFFFFFFFF
+    uncompressed_sha = hashlib.sha256(rebuilt_vpk).hexdigest().lower()
+    new_prefix = uncompressed_sha[:10]
+    chunks = deflate_and_split(rebuilt_vpk, max_piece_bytes=max_piece_bytes)
+    new_csize = sum(len(c) for c in chunks)
+
+    stem = f"{_base_stem_from_url(urls[0])}_enhanced"
+    pieces: list[dict[str, Any]] = []
+    if len(chunks) == 1:
+        fname = f"{stem}.{new_prefix}.z"
+        (parts_dir / fname).write_bytes(chunks[0])
+        url_field: str | list[str] = f"/dl/pack/{fname}"
+        pieces.append(
+            {
+                "source_url": f"/dl/pack/{fname}",
+                "filename": fname,
+                "size": len(chunks[0]),
+                "sha256": hashlib.sha256(chunks[0]).hexdigest().lower(),
+            }
+        )
+    else:
+        url_list: list[str] = []
+        for idx, chunk in enumerate(chunks):
+            fname = f"{stem}.{new_prefix}.{idx}.z"
+            (parts_dir / fname).write_bytes(chunk)
+            rel_url = f"/dl/pack/{fname}"
+            url_list.append(rel_url)
+            pieces.append(
+                {
+                    "source_url": rel_url,
+                    "filename": fname,
+                    "size": len(chunk),
+                    "sha256": hashlib.sha256(chunk).hexdigest().lower(),
+                }
+            )
+        url_field = url_list
+
+    orig_title = str(pak_obj.get("title") or "HUD++")
+    return {
+        "title": f"{orig_title} (Enhanced)",
+        "upstream_pak": pak_name,
+        "upstream_crc": upstream_part["crc"],
+        "parts": [
+            {
+                "name": upstream_part["name"],
+                "size": new_size,
+                "crc": new_crc,
+                "csize": new_csize,
+                "url": url_field,
+                "uncompressed_sha256": uncompressed_sha,
+                "pieces": pieces,
+            }
+        ],
+    }
+
+
+def build_enhanced_hud_paks(
+    pack_data: dict[str, Any],
+    parts_dir: Path,
+    patches_dir: Path,
+    *,
+    max_piece_bytes: int = DEFAULT_MAX_PIECE_BYTES,
+) -> dict[str, Any]:
+    """Build side-by-side Enhanced HUD++ `.z` paks without mutating upstream paks."""
+    enhanced_dir = patches_dir / ENHANCED_HUD_DIR_NAME
+    patch_py = enhanced_dir / "patch.py"
+    if not patch_py.is_file():
+        raise VpkPatchError(f"Missing enhanced HUD patch module: {patch_py}")
+
+    module = _load_patch_module(patch_py)
+    transform_fn = getattr(module, "transform", None)
+    if not callable(transform_fn):
+        raise VpkPatchError(f"{patch_py} must define callable transform(entries)")
+    raw_enhancements = getattr(module, "ENHANCEMENTS", [])
+    enhancements = [
+        {
+            "id": str(item["id"]),
+            "title": str(item["title"]),
+            "desc": str(item["desc"]),
+        }
+        for item in raw_enhancements
+    ]
+
+    hud_base = next(
+        (b for b in pack_data.get("base", []) if isinstance(b, dict) and b.get("id") == "hud"),
+        None,
+    )
+    if hud_base is None:
+        raise VpkPatchError("pack-data.json has no base entry with id='hud'")
+
+    files = pack_data.get("files") or {}
+    default_pak_name = hud_base.get("pak")
+    if not isinstance(default_pak_name, str) or default_pak_name not in files:
+        raise VpkPatchError(f"HUD base pak {default_pak_name!r} missing from files")
+
+    default_entry = _build_one_enhanced_pak(
+        default_pak_name,
+        files[default_pak_name],
+        parts_dir,
+        transform_fn,
+        max_piece_bytes=max_piece_bytes,
+    )
+
+    variants_out: dict[str, dict[str, Any]] = {}
+    for flag, pak_name in sorted((hud_base.get("variants") or {}).items()):
+        if not isinstance(pak_name, str) or pak_name not in files:
+            raise VpkPatchError(f"HUD variant {flag!r} -> {pak_name!r} missing from files")
+        variants_out[str(flag)] = _build_one_enhanced_pak(
+            pak_name,
+            files[pak_name],
+            parts_dir,
+            transform_fn,
+            max_piece_bytes=max_piece_bytes,
+        )
+
+    return {
+        "patches_sha256": compute_patch_dir_sha256(enhanced_dir),
+        "enhancements": enhancements,
+        "hud": {
+            "default": default_entry,
+            "variants": variants_out,
+        },
+    }

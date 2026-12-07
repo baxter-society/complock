@@ -2,7 +2,12 @@ name: Sync CompLock Mirror
 
 on:
   schedule:
-    - cron: "23 6 * * *"
+    - cron: "23 */6 * * *"
+  push:
+    branches:
+      - main
+    paths:
+      - "patches/**"
   workflow_dispatch:
     inputs:
       force_download:
@@ -94,19 +99,25 @@ jobs:
             exit 0
           fi
           notes="CompLock pack archive for Deadlock build ${GAME} (source_sha256: ${SOURCE_SHA256})."
+          assets=(
+            "$RUNNER_TEMP"/parts/*.z
+            data/pack-data.json
+            data/pack-data.mirror.json
+            data/meta.json
+            data/manifest.json
+            data/SHA256SUMS
+          )
+          if [ -f data/enhanced.json ]; then
+            assets+=(data/enhanced.json)
+          fi
           gh release create "$RELEASE_TAG" \
             --target "$(git rev-parse HEAD)" \
             --title "CompLock Packs (build ${GAME})" \
             --notes "$notes" \
-            "$RUNNER_TEMP"/parts/*.z \
-            data/pack-data.json \
-            data/pack-data.mirror.json \
-            data/meta.json \
-            data/manifest.json \
-            data/SHA256SUMS
+            "${assets[@]}"
 
       - name: Set up Node for R2 publish
-        if: steps.verify.outcome == 'success' && github.ref == 'refs/heads/main' && (steps.sync.outputs.pack_changed == 'true' || steps.sync.outputs.site_changed == 'true' || steps.sync.outputs.release_needed == 'true' || inputs.force_download == true) && secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != ''
+        if: steps.verify.outcome == 'success' && github.ref == 'refs/heads/main' && (steps.sync.outputs.pack_changed == 'true' || steps.sync.outputs.site_changed == 'true' || steps.sync.outputs.release_needed == 'true' || inputs.force_download == true)
         uses: actions/setup-node@v4
         with:
           node-version: "24"
