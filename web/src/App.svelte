@@ -19,6 +19,12 @@
     synth,
   } from "./lib/audio";
   import { buildPak, type HitsoundTemplates } from "./lib/vpk";
+  import {
+    probeShiv,
+    readShivSession,
+    sendPakToShiv,
+    type ShivSession,
+  } from "./lib/shivBridge";
 
   interface PresetManifestEntry {
     id: string;
@@ -93,6 +99,9 @@
   let statusKind = $state<"" | "ok" | "bad">("");
   let presetsError = $state("");
   let templatesCache: HitsoundTemplates | null = null;
+  let shivSession = $state<ShivSession | null>(null);
+  let shivConnected = $state(false);
+  let shivSending = $state(false);
   let audioCtx: AudioContext | null = null;
   const animHandles = { body: 0, head: 0 };
   const inflightLoads = new Map<string, Promise<Float32Array>>();
@@ -100,6 +109,14 @@
   const fileController = createFileInputController();
 
   onMount(async () => {
+    const session = readShivSession();
+    shivSession = session;
+    if (session) {
+      void probeShiv(session).then((ok) => {
+        shivConnected = ok;
+      });
+    }
+
     try {
       const resp = await fetch("/hitsound/presets.json");
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
@@ -255,6 +272,29 @@
 
   const pakValid = $derived(/^pak\d{2}_dir\.vpk$/i.test(pakName.trim()));
 
+  async function buildVpkBytes(): Promise<Uint8Array> {
+    if (!templatesCache) {
+      const resp = await fetch("/hitsound/templates.json");
+      if (!resp.ok) throw new Error(`Failed loading templates.json (HTTP ${resp.status})`);
+      templatesCache = (await resp.json()) as HitsoundTemplates;
+    }
+    const [bodyRaw, headRaw] = await Promise.all([
+      ensureSoundLoaded(bodySlot.sourceId),
+      ensureSoundLoaded(headSlot.sourceId),
+    ]);
+    const bodySamples = processSamples(bodyRaw, bodySlot.startMs, bodySlot.endMs);
+    const headSamples = processSamples(headRaw, headSlot.startMs, headSlot.endMs);
+
+    const { vpk } = buildPak(
+      bodySamples,
+      { db: bodySlot.db, pitch: bodySlot.pitch },
+      headSamples,
+      { db: headSlot.db, pitch: headSlot.pitch },
+      templatesCache,
+    );
+    return vpk;
+  }
+
   async function buildAndDownload() {
     const cleanName = pakName.trim().toLowerCase();
     if (!/^pak\d{2}_dir\.vpk$/.test(cleanName)) {
@@ -267,25 +307,7 @@
     statusMsg = "Loading templates and encoding MP3/VPK…";
 
     try {
-      if (!templatesCache) {
-        const resp = await fetch("/hitsound/templates.json");
-        if (!resp.ok) throw new Error(`Failed loading templates.json (HTTP ${resp.status})`);
-        templatesCache = (await resp.json()) as HitsoundTemplates;
-      }
-      const [bodyRaw, headRaw] = await Promise.all([
-        ensureSoundLoaded(bodySlot.sourceId),
-        ensureSoundLoaded(headSlot.sourceId),
-      ]);
-      const bodySamples = processSamples(bodyRaw, bodySlot.startMs, bodySlot.endMs);
-      const headSamples = processSamples(headRaw, headSlot.startMs, headSlot.endMs);
-
-      const { vpk } = buildPak(
-        bodySamples,
-        { db: bodySlot.db, pitch: bodySlot.pitch },
-        headSamples,
-        { db: headSlot.db, pitch: headSlot.pitch },
-        templatesCache,
-      );
+      const vpk = await buildVpkBytes();
 
       const copy = new Uint8Array(vpk.byteLength);
       copy.set(vpk);
@@ -302,6 +324,32 @@
     } catch (err) {
       statusKind = "bad";
       statusMsg = `Build failed: ${err instanceof Error ? err.message : String(err)}`;
+    }
+  }
+
+  async function buildAndSendToShiv() {
+    if (!shivSession) return;
+    shivSending = true;
+    statusKind = "";
+    statusMsg = "Encoding MP3/VPK and sending to Shiv…";
+    try {
+      const vpk = await buildVpkBytes();
+      const res = await sendPakToShiv(shivSession, "hitsound", vpk);
+      if (res.ok) {
+        shivConnected = true;
+        const verb = res.action === "updated" ? "Updated" : "Installed";
+        const where = res.pak ? ` (${res.pak})` : "";
+        statusKind = "ok";
+        statusMsg = `${verb} ${res.name ?? "Hitsound"}${where} directly in Shiv.`;
+      } else {
+        statusKind = "bad";
+        statusMsg = res.error ?? "Failed sending pak to Shiv.";
+      }
+    } catch (err) {
+      statusKind = "bad";
+      statusMsg = `Build failed: ${err instanceof Error ? err.message : String(err)}`;
+    } finally {
+      shivSending = false;
     }
   }
 
@@ -427,10 +475,15 @@
       />
 
       <section class="panel build-panel" aria-labelledby="build-heading">
-        <h2 id="build-heading">Export Mod Pak</h2>
+        <div class="build-head">
+          <h2 id="build-heading">Export Mod Pak</h2>
+          {#if shivConnected}
+            <span class="shiv-pill">Connected to Shiv</span>
+          {/if}
+        </div>
         <p class="note">
-          Place the downloaded <code>.vpk</code> in <code>Deadlock\game\citadel\addons</code> (or
-          drop it directly into Shiv).
+          Place the downloaded <code>.vpk</code> in <code>Deadlock\game\citadel\addons</code>, or
+          click <strong>Send to Shiv</strong> when opened from Shiv.
         </p>
 
         <div class="build-row">
@@ -447,8 +500,19 @@
             {/if}
           </Field>
 
+          {#if shivSession}
+            <Button
+              class="btn-primary"
+              disabled={shivSending}
+              pendingAnnouncement="Sending hitsound pak to Shiv"
+              onclick={buildAndSendToShiv}
+            >
+              {shivSending ? "Sending…" : "Send to Shiv"}
+            </Button>
+          {/if}
+
           <Button
-            class="btn-primary"
+            class={shivSession ? "" : "btn-primary"}
             disabled={!pakValid}
             pendingAnnouncement="Building hitsound pak"
             onclick={buildAndDownload}
@@ -456,6 +520,13 @@
             Build &amp; Download .vpk
           </Button>
         </div>
+
+        {#if !shivSession}
+          <p class="note subtle">
+            Tip: Open Hitsound Builder via CompLock → <em>Click here to generate</em> in Shiv to
+            enable one-click <strong>Send to Shiv</strong> updates.
+          </p>
+        {/if}
 
         {#if statusMsg}
           <p class={`status ${statusKind}`} role="status">{statusMsg}</p>

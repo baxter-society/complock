@@ -1,10 +1,17 @@
 <script lang="ts">
+  import { Button } from "@ui-sdk/svelte/button";
   import {
     SegmentedControl,
     SegmentedControlIndicator,
     SegmentedControlItem,
   } from "@ui-sdk/svelte/segmented-control";
   import { onDestroy, onMount, untrack } from "svelte";
+  import {
+    probeShiv,
+    readShivSession,
+    sendPakToShiv,
+    type ShivSession,
+  } from "../lib/shivBridge";
   import ControlRow from "./components/ControlRow.svelte";
   import DownloadPopover from "./components/DownloadPopover.svelte";
   import StyleGrid from "./components/StyleGrid.svelte";
@@ -33,8 +40,10 @@
     type Side,
   } from "./lib/controls";
   import {
+    BASE_PAK,
     DEF,
     PRESETS,
+    buildPak,
     options,
     type HpBarOptions,
     type HpBarStyle,
@@ -145,6 +154,13 @@
   let getOpen = $state(false);
   let maxHealth = $state(3000);
   let thumbsTick = $state(0);
+
+  let shivSession = $state<ShivSession | null>(null);
+  let shivConnected = $state(false);
+  let shivSending = $state(false);
+  let shivToast = $state<{ kind: "ok" | "bad" | ""; text: string } | null>(null);
+  let basePakCache: Uint8Array | null = null;
+  let toastTimer = 0;
 
   let tour = $state<0 | 1 | 2>(!seenKey("hint") ? 1 : !seenKey("parts") ? 2 : 0);
   let undimmed = $state(false);
@@ -758,7 +774,56 @@
     place();
   }
 
+  function showToast(kind: "ok" | "bad" | "", text: string) {
+    shivToast = { kind, text };
+    if (toastTimer) clearTimeout(toastTimer);
+    if (kind === "ok") {
+      toastTimer = window.setTimeout(() => {
+        shivToast = null;
+      }, 4500);
+    }
+  }
+
+  async function handleSendToShiv(): Promise<string | null> {
+    if (!shivSession) return null;
+    shivSending = true;
+    showToast("", "Sending custom HP bars to Shiv…");
+    try {
+      if (!basePakCache) {
+        const resp = await fetch(BASE_PAK);
+        if (!resp.ok) throw new Error(`base.vpk didn't load (${resp.status})`);
+        basePakCache = new Uint8Array(await resp.arrayBuffer());
+      }
+      const out = buildPak(basePakCache, style);
+      const res = await sendPakToShiv(shivSession, "hpbars", out);
+      if (res.ok) {
+        shivConnected = true;
+        const verb = res.action === "updated" ? "Updated" : "Installed";
+        const where = res.pak ? ` (${res.pak})` : "";
+        const msg = `${verb} ${res.name ?? "HP Bars"} in Shiv${where}.`;
+        showToast("ok", msg);
+        return msg;
+      }
+      const errMsg = res.error ?? "Failed sending pak to Shiv.";
+      showToast("bad", errMsg);
+      return errMsg;
+    } catch (err) {
+      const errMsg = err instanceof Error ? err.message : String(err);
+      showToast("bad", errMsg);
+      return errMsg;
+    } finally {
+      shivSending = false;
+    }
+  }
+
   onMount(() => {
+    const session = readShivSession();
+    shivSession = session;
+    if (session) {
+      void probeShiv(session).then((ok) => {
+        shivConnected = ok;
+      });
+    }
     barCanvas = document.createElement("canvas");
     const m = /[?&]spot=(\d+)/.exec(location.search);
     const spotScene = selectSpot(HP_SCENE, m ? Number(m[1]) - 1 : 0);
@@ -869,6 +934,7 @@
       if (loopId) clearInterval(loopId);
       if (animId) cancelAnimationFrame(animId);
       if (hashTimer) clearTimeout(hashTimer);
+      if (toastTimer) clearTimeout(toastTimer);
       viewer?.destroy();
     });
   });
@@ -903,8 +969,30 @@
       <SegmentedControlItem value="ally">Ally</SegmentedControlItem>
     </SegmentedControl>
 
-    <DownloadPopover open={getOpen} {style} onOpenChange={(next) => (getOpen = next)} />
+    {#if shivSession}
+      <Button
+        class="hb-primary"
+        disabled={shivSending}
+        onclick={() => void handleSendToShiv()}
+      >
+        {shivSending ? "Sending…" : "Send to Shiv"}
+      </Button>
+    {/if}
+
+    <DownloadPopover
+      open={getOpen}
+      {style}
+      {shivSession}
+      {shivConnected}
+      {shivSending}
+      onOpenChange={(next) => (getOpen = next)}
+      onSendToShiv={handleSendToShiv}
+    />
   </div>
+
+  {#if shivToast && !getOpen}
+    <p class={`hb-toast ${shivToast.kind}`} role="status">{shivToast.text}</p>
+  {/if}
 
   {#if hotBoxStyle}
     <div class="hb-hot" class:off={hotIsOff} style={hotBoxStyle}>

@@ -880,6 +880,47 @@ body.hb {
   line-height: 24px;
 }
 
+.hb-get-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hb-shiv-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgb(127 214 154 / 0.45);
+  background: rgb(127 214 154 / 0.14);
+  color: #7fd69a;
+  font-family: var(--ui-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.hb-toast {
+  position: absolute;
+  right: clamp(14px, 2.4vw, 30px);
+  top: clamp(58px, 2vw + 46px, 72px);
+  margin: 0;
+  padding: 7px 12px;
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  font-size: 12.5px;
+  color: var(--dim);
+  backdrop-filter: blur(8px);
+}
+
+.hb-toast.ok {
+  color: #7fd69a;
+  border-color: rgb(127 214 154 / 0.4);
+}
+
+.hb-toast.bad {
+  color: #ff9b91;
+  border-color: rgb(255 155 145 / 0.45);
+}
+
 .hb-field {
   display: grid;
   gap: 6px;

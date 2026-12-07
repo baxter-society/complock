@@ -12,14 +12,27 @@
   } from "@ui-sdk/svelte/popover";
   import { BASE_PAK, buildPak, rules, type HpBarStyle } from "../lib/hpbars";
   import { toHash, validatePakName } from "../lib/controls";
+  import { cleanSearchParams, type ShivSession } from "../../lib/shivBridge";
 
   interface Props {
     open: boolean;
     style: HpBarStyle;
+    shivSession: ShivSession | null;
+    shivConnected: boolean;
+    shivSending: boolean;
     onOpenChange: (open: boolean) => void;
+    onSendToShiv: () => Promise<string | null>;
   }
 
-  let { open, style, onOpenChange }: Props = $props();
+  let {
+    open,
+    style,
+    shivSession,
+    shivConnected,
+    shivSending,
+    onOpenChange,
+    onSendToShiv,
+  }: Props = $props();
 
   let pakName = $state("pak05_dir.vpk");
   let statusMsg = $state("");
@@ -35,7 +48,18 @@
 
   function shareLink(): string {
     const hash = toHash(style);
-    return `${location.origin}${location.pathname}${location.search}${hash ? `#${hash}` : ""}`;
+    const search = cleanSearchParams(location.search);
+    return `${location.origin}${location.pathname}${search}${hash ? `#${hash}` : ""}`;
+  }
+
+  async function handleSend() {
+    statusKind = "";
+    statusMsg = "Building and sending to Shiv…";
+    const msg = await onSendToShiv();
+    if (msg) {
+      statusKind = msg.startsWith("Updated") || msg.startsWith("Installed") ? "ok" : "bad";
+      statusMsg = msg;
+    }
   }
 
   async function ensureBasePak(): Promise<Uint8Array> {
@@ -92,10 +116,15 @@
 </script>
 
 <Popover bind:open={() => open, onOpenChange}>
-  <PopoverTrigger class="hb-primary">Download</PopoverTrigger>
+  <PopoverTrigger class={shivSession ? "hb-quiet" : "hb-primary"}>Download</PopoverTrigger>
   <PopoverContent class="hb-get-pop" side="bottom" align="end" sideOffset={10}>
     <div class="hb-get-head">
-      <PopoverTitle>Download</PopoverTitle>
+      <div class="hb-get-title">
+        <PopoverTitle>Download</PopoverTitle>
+        {#if shivConnected}
+          <span class="hb-shiv-pill">Connected to Shiv</span>
+        {/if}
+      </div>
       <PopoverClose class="hb-x" aria-label="Close download panel">&#215;</PopoverClose>
     </div>
     <div class="hb-rows">
@@ -110,7 +139,12 @@
       </Field>
 
       <div class="hb-buttons">
-        <Button class="hb-primary" disabled={building} onclick={handleDownload}>
+        {#if shivSession}
+          <Button class="hb-primary" disabled={shivSending} onclick={handleSend}>
+            {shivSending ? "Sending…" : "Send to Shiv"}
+          </Button>
+        {/if}
+        <Button class={shivSession ? "hb-quiet" : "hb-primary"} disabled={building} onclick={handleDownload}>
           {building ? "Building…" : "Download pak"}
         </Button>
         <Button class="hb-quiet" onclick={handleCopyLink}>Copy link</Button>
