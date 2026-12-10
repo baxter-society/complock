@@ -285,11 +285,11 @@
       "after": "/docs/img/pack/lowdetailmap-after.webp?v=722d8eb139",
       "alt": "Broadway street stock, then with Low detail map: plain road without painted markings, dark billboards and simpler materials",
       "updated": {
-        "date": "2026-11-11",
-        "text": "11 Nov",
-        "long": "11 Nov 2026",
-        "new": false,
-        "href": "/docs/changelog/#cl-2026-11-11-lowdetailmap"
+        "date": "2026-12-10",
+        "text": "10 Dec",
+        "long": "10 Dec 2026",
+        "new": true,
+        "href": "/docs/changelog/#cl-2026-12-10-lowdetailmap"
       }
     },
     {
@@ -417,10 +417,10 @@
       "parts": [
         {
           "name": "pak01_dir.vpk",
-          "size": 5901013,
-          "crc": 1565350511,
-          "csize": 852524,
-          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-2ed68946/hud.24feaf7f4a.z"
+          "size": 5910212,
+          "crc": 3323837160,
+          "csize": 854956,
+          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-7d1b7afe/hud.8dd6e9da89.z"
         }
       ]
     },
@@ -430,10 +430,10 @@
       "parts": [
         {
           "name": "pak01_dir.vpk",
-          "size": 5902409,
-          "crc": 428921734,
-          "csize": 852823,
-          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-2ed68946/hud_nodamage.cf04112fcb.z"
+          "size": 5911608,
+          "crc": 2752477721,
+          "csize": 855288,
+          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-7d1b7afe/hud_nodamage.23087529a5.z"
         }
       ]
     },
@@ -443,10 +443,10 @@
       "parts": [
         {
           "name": "pak01_dir.vpk",
-          "size": 5901327,
-          "crc": 1224816367,
-          "csize": 852648,
-          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-2ed68946/hud_vanilla.fe5e7e6535.z"
+          "size": 5910526,
+          "crc": 621933317,
+          "csize": 855094,
+          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-7d1b7afe/hud_vanilla.b2314d8541.z"
         }
       ]
     },
@@ -459,7 +459,7 @@
           "size": 24989,
           "crc": 3218033789,
           "csize": 7611,
-          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-2ed68946/soundcap.af99a150bd.z"
+          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-7d1b7afe/soundcap.af99a150bd.z"
         }
       ]
     },
@@ -472,7 +472,7 @@
           "size": 12362072,
           "crc": 1217048914,
           "csize": 2818436,
-          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-2ed68946/particlepruning_stocktracers.fd2a06beb7.z"
+          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-7d1b7afe/particlepruning_stocktracers.fd2a06beb7.z"
         }
       ]
     },
@@ -485,7 +485,7 @@
           "size": 15305007,
           "crc": 1457604157,
           "csize": 3526214,
-          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-2ed68946/particlepruning.3848b0e509.z"
+          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-7d1b7afe/particlepruning.3848b0e509.z"
         }
       ]
     },
@@ -495,10 +495,10 @@
       "parts": [
         {
           "name": "pak06_dir.vpk",
-          "size": 35171928,
-          "crc": 2683326327,
-          "csize": 13443887,
-          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-2ed68946/lowdetailmap.d783db56c1.z"
+          "size": 35179463,
+          "crc": 2283657608,
+          "csize": 13446660,
+          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-7d1b7afe/lowdetailmap.11b8b58d73.z"
         }
       ]
     },
@@ -511,7 +511,7 @@
           "size": 105564,
           "crc": 139927679,
           "csize": 32867,
-          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-2ed68946/brighterlighting.ce005dc32d.z"
+          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-7d1b7afe/brighterlighting.ce005dc32d.z"
         }
       ]
     },
@@ -525,8 +525,8 @@
           "crc": 3891494729,
           "csize": 107804630,
           "url": [
-            "https://github.com/baxter-society/complock/releases/download/packs-b6860-2ed68946/nocloth_dir.62652119c3.0.z",
-            "https://github.com/baxter-society/complock/releases/download/packs-b6860-2ed68946/nocloth_dir.62652119c3.1.z"
+            "https://github.com/baxter-society/complock/releases/download/packs-b6860-7d1b7afe/nocloth_dir.62652119c3.0.z",
+            "https://github.com/baxter-society/complock/releases/download/packs-b6860-7d1b7afe/nocloth_dir.62652119c3.1.z"
           ]
         }
       ]
@@ -540,7 +540,7 @@
           "size": 35737,
           "crc": 2359027217,
           "csize": 6878,
-          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-2ed68946/hpbars.2e75dc886a.z"
+          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-7d1b7afe/hpbars.2e75dc886a.z"
         }
       ]
     }

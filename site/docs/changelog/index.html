@@ -64,8 +64,26 @@
 <div class="cl-when"><time datetime="2026-12-10">10 Dec 2026</time><span class="cl-latest">Latest</span></div>
 <div class="cl-body">
 <h2>Hotfix: game build 6905</h2>
-<p class="cl-sum">HUD++ updated for game build 6905: the game starts with it again, with the Christmas broker&#x27;s item panels, the whiteout screen effect and the minimap&#x27;s quadrant pulses.</p>
+<p class="cl-sum">HUD++ updated for game build 6905: the game starts with it again, with the Christmas broker&#x27;s item panels, the whiteout screen effect and the minimap&#x27;s quadrant pulses. HUD++ shows the build&#x27;s recommended ability and drops the menu snow; Low detail map drops the falling snow.</p>
+<article class="cl-change" id="cl-2026-12-10-lowdetailmap">
+<header><div><p class="cl-mod">Low detail map</p><h3>No falling snow</h3></div></header>
+<p class="cl-lead">The map&#x27;s falling snow is off: the game&#x27;s snowfall material (<code>materials/dev/citadel_snowfall</code>) with <code>g_flFlakeRadius</code> 0 and <code>g_flFarClip</code> 257. The snow on the ground stays.</p>
+<ul class="pk-points">
+<li><code>g_flFlakeRadius</code> 1.5 to 0, <code>g_flFlakeRadiusVariation</code> 0.5 to 0, <code>g_flFarClip</code> 1024 to 257.</li>
+<li>The flake shape texture (<code>snowfall_flake_alpha</code>) is blank.</li>
+<li>Snow cover and snow trails unchanged.</li>
+</ul>
+</article>
 <article class="cl-change" id="cl-2026-12-10-hud">
+<header><div><p class="cl-mod">HUD++</p><h3>Recommended ability, no menu snow</h3></div></header>
+<p class="cl-lead">The build&#x27;s Recommended tag shows on your next ability at all times, and the snowflakes over the menus are off.</p>
+<ul class="pk-points">
+<li><code>.build_suggestion_container</code> on the hero ability with <code>.build_suggestion</code>: visible at all times (the game shows it with Tab or Alt held, or while that ability can be upgraded).</li>
+<li>Menus: the three <code>.XmasSnowLayer</code> layers of every <code>.XmasSnow</code> (72 flake panels a screen) stay collapsed; the snow caps on buttons stay.</li>
+<li>In all three damage number versions of HUD++.</li>
+</ul>
+</article>
+<article class="cl-change">
 <header><div><p class="cl-mod">HUD++</p><h3>Game build 6905</h3></div></header>
 <p class="cl-lead">Build 6905&#x27;s changes to the files HUD++ replaces: the Christmas broker&#x27;s item panels on the top bar and in the item grid, the whiteout screen effect, the minimap&#x27;s quadrant pulses and the juggle counter.</p>
 <ul class="pk-points">
