@@ -6,6 +6,7 @@
     SegmentedControlItem,
   } from "@ui-sdk/svelte/segmented-control";
   import { onDestroy, onMount, untrack } from "svelte";
+  import { withBase } from "../lib/baseUrl";
   import {
     probeShiv,
     readShivSession,
@@ -952,8 +953,8 @@
   <div class="hb-title">
     <div class="hb-kicker">
       <span>CompLock Mirror · Svelte 5 + ui-sdk</span>
-      <a href="/hitsound/">Hitsound Builder</a>
-      <a href="/pack-data.json">pack-data.json</a>
+      <a href={withBase("/hitsound/")}>Hitsound Builder</a>
+      <a href={withBase("/pack-data.json")}>pack-data.json</a>
     </div>
     <h1>HP Bar Builder</h1>
   </div>

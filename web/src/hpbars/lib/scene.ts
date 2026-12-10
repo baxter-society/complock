@@ -1,3 +1,4 @@
+import { withBase } from "../../lib/baseUrl";
 import sceneJson from "./scene.json";
 
 export interface DigitFontMetrics {
@@ -118,4 +119,9 @@ export interface HpSceneData {
   };
 }
 
-export const HP_SCENE = sceneJson as unknown as HpSceneData;
+const rawScene = sceneJson as unknown as HpSceneData;
+
+export const HP_SCENE: HpSceneData = {
+  ...rawScene,
+  dir: withBase(rawScene.dir),
+};

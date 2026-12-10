@@ -1,9 +1,7 @@
 .work/
+_site/
 __pycache__/
 *.py[cod]
 .pytest_cache/
-worker/node_modules/
-worker/.wrangler/
-worker/.dev.vars
 web/node_modules/
 web/dist/

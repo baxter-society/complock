@@ -19,6 +19,7 @@
     synth,
   } from "./lib/audio";
   import { buildPak, type HitsoundTemplates } from "./lib/vpk";
+  import { withBase } from "./lib/baseUrl";
   import {
     probeShiv,
     readShivSession,
@@ -118,13 +119,13 @@
     }
 
     try {
-      const resp = await fetch("/hitsound/presets.json");
+      const resp = await fetch(withBase("/hitsound/presets.json"));
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const items = (await resp.json()) as PresetManifestEntry[];
       const remoteEntries: SoundEntry[] = items.map((item) => ({
         id: item.id,
         name: item.name,
-        fileUrl: item.file,
+        fileUrl: withBase(item.file),
         durationMs: item.durationMs,
         raw: null,
         loading: false,
@@ -274,7 +275,7 @@
 
   async function buildVpkBytes(): Promise<Uint8Array> {
     if (!templatesCache) {
-      const resp = await fetch("/hitsound/templates.json");
+      const resp = await fetch(withBase("/hitsound/templates.json"));
       if (!resp.ok) throw new Error(`Failed loading templates.json (HTTP ${resp.status})`);
       templatesCache = (await resp.json()) as HitsoundTemplates;
     }
@@ -368,10 +369,10 @@
       </p>
     </div>
     <nav class="nav-links" aria-label="Mirror endpoints">
-      <a href="/hpbars/">HP Bar Builder</a>
-      <a href="/pack-data.json">pack-data.json</a>
-      <a href="/meta.json">meta.json</a>
-      <a href="/hitsound/presets.json">presets.json</a>
+      <a href={withBase("/hpbars/")}>HP Bar Builder</a>
+      <a href={withBase("/pack-data.json")}>pack-data.json</a>
+      <a href={withBase("/meta.json")}>meta.json</a>
+      <a href={withBase("/hitsound/presets.json")}>presets.json</a>
     </nav>
   </header>
 

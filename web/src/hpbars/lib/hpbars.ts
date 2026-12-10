@@ -1,3 +1,5 @@
+import { withBase } from "../../lib/baseUrl";
+
 export type HpBarFill = "flat" | "shaded" | "gloss";
 export type HpBarNumPos = "above" | "inside" | "right" | "off";
 export type HpBarFont = "numericOracle" | "numericBlock" | "numericSans" | "sansMono";
@@ -86,7 +88,7 @@ export interface VpkInputFile {
   data: Uint8Array;
 }
 
-export const BASE_PAK = "/hpbars/base.vpk";
+export const BASE_PAK = withBase("/hpbars/base.vpk");
 export const SHEET = "panorama/styles/unit_status_v2.vcss_c";
 export const STYLE_MARK = "/* ---- HP Bar Builder style ---- */";
 

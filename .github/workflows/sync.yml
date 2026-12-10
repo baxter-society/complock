@@ -15,8 +15,8 @@ on:
         required: false
         default: false
         type: boolean
-      publish_r2:
-        description: "Force a full Cloudflare R2 republish (data, media, builders, and parts)"
+      deploy_pages:
+        description: "Force a GitHub Pages rebuild and deploy"
         required: false
         default: false
         type: boolean
@@ -24,6 +24,8 @@ on:
 permissions:
   contents: write
   issues: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: complock-sync
@@ -37,6 +39,8 @@ jobs:
   sync:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    outputs:
+      pages_needed: ${{ steps.summary.outputs.pages_needed }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -54,7 +58,7 @@ jobs:
             --mirror-repo "${{ github.repository }}"
             --github-output "$GITHUB_OUTPUT"
           )
-          if [ "${{ inputs.force_download }}" = "true" ] || [ "${{ inputs.publish_r2 }}" = "true" ]; then
+          if [ "${{ inputs.force_download }}" = "true" ]; then
             args+=(--force-download)
           fi
           python3 scripts/sync_complock.py "${args[@]}" 2>&1 | tee "$RUNNER_TEMP/sync.log"
@@ -122,37 +126,20 @@ jobs:
             "$RUNNER_TEMP"/parts/*.z \
             "${meta_assets[@]}"
 
-      - name: Set up Node for R2 publish
-        if: steps.verify.outcome == 'success' && github.ref == 'refs/heads/main' && (steps.sync.outputs.pack_changed == 'true' || steps.sync.outputs.site_changed == 'true' || steps.sync.outputs.release_needed == 'true' || inputs.force_download == true || inputs.publish_r2 == true)
-        uses: actions/setup-node@v6
-        with:
-          node-version: "24"
-          cache: npm
-          cache-dependency-path: worker/package-lock.json
-
-      - name: Publish to Cloudflare R2
-        id: r2
-        if: steps.verify.outcome == 'success' && github.ref == 'refs/heads/main' && (steps.sync.outputs.pack_changed == 'true' || steps.sync.outputs.site_changed == 'true' || steps.sync.outputs.release_needed == 'true' || inputs.force_download == true || inputs.publish_r2 == true)
+      - name: Summarize Pages trigger
+        id: summary
+        if: steps.verify.outcome == 'success' && github.ref == 'refs/heads/main'
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PACK_CHANGED: ${{ steps.sync.outputs.pack_changed }}
           SITE_CHANGED: ${{ steps.sync.outputs.site_changed }}
-          FULL_R2: ${{ inputs.force_download == true || inputs.publish_r2 == true }}
+          RELEASE_NEEDED: ${{ steps.sync.outputs.release_needed }}
+          FORCE_PAGES: ${{ inputs.deploy_pages == true || inputs.force_download == true }}
         run: |
-          set -euo pipefail
-          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
-            echo "::warning::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID not configured; skipping R2 publish."
-            exit 0
+          if [ "$PACK_CHANGED" = "true" ] || [ "$SITE_CHANGED" = "true" ] || [ "$RELEASE_NEEDED" = "true" ] || [ "$FORCE_PAGES" = "true" ]; then
+            echo "pages_needed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "pages_needed=false" >> "$GITHUB_OUTPUT"
           fi
-          npm ci --prefix worker
-          args=(--repo-dir . --bucket complock-mirror)
-          if compgen -G "$RUNNER_TEMP/parts/*.z" >/dev/null; then
-            args+=(--parts-dir "$RUNNER_TEMP/parts")
-          fi
-          if [ "$SITE_CHANGED" != "true" ] && [ "$FULL_R2" != "true" ]; then
-            args+=(--no-media --no-hpbars --no-hitsound)
-          fi
-          python3 scripts/publish_r2.py "${args[@]}"
 
       - name: Report or close sync failure issue
         if: always() && github.ref == 'refs/heads/main'
@@ -162,11 +149,10 @@ jobs:
           VERIFY_OUTCOME: ${{ steps.verify.outcome }}
           PUSH_OUTCOME: ${{ steps.push.outcome }}
           RELEASE_OUTCOME: ${{ steps.release.outcome }}
-          R2_OUTCOME: ${{ steps.r2.outcome }}
         run: |
           open=$(gh issue list --label "$ISSUE_LABEL" --state open --json number --jq '.[0].number // empty')
           run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-          if [ "$SYNC_OUTCOME" = "success" ] && [ "$VERIFY_OUTCOME" = "success" ] && [ "$PUSH_OUTCOME" != "failure" ] && [ "$RELEASE_OUTCOME" != "failure" ] && [ "$R2_OUTCOME" != "failure" ]; then
+          if [ "$SYNC_OUTCOME" = "success" ] && [ "$VERIFY_OUTCOME" = "success" ] && [ "$PUSH_OUTCOME" != "failure" ] && [ "$RELEASE_OUTCOME" != "failure" ]; then
             if [ -n "$open" ]; then
               gh issue close "$open" --comment "Sync recovered: $run_url"
             fi
@@ -186,3 +172,37 @@ jobs:
               gh issue comment "$open" --body "$body"
             fi
           fi
+
+  deploy-pages:
+    needs: sync
+    if: needs.sync.outputs.pages_needed == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install and build web apps
+        working-directory: web
+        run: npm ci && npm run build
+      - name: Stage GitHub Pages bundle
+        run: python3 scripts/build_pages.py --repo-dir . --web-dist web/dist --out-dir _site
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

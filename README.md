@@ -1,35 +1,28 @@
 # complock
 
-Automated archival mirror of **[deadlockconfig.com](https://deadlockconfig.com/)** (CompLock by **HoppCX** and **jcStani**), preserving pack metadata, engine settings (`gameinfo.gi`), verified `.z` pak binaries, and the static site/builders with full git and release history — plus a **Cloudflare Worker + R2** drop-in endpoint and a **Source 2 VPK v2 patching pipeline**.
+Automated archival mirror of **[deadlockconfig.com](https://deadlockconfig.com/)** (CompLock by **HoppCX** and **jcStani**), preserving pack metadata, engine settings (`gameinfo.gi`), verified `.z` pak binaries, and the static builders with full git and release history — served directly from **GitHub Pages + GitHub Releases** with a **Source 2 VPK v2 patching pipeline**.
 
 ## Attribution
 
 All CompLock mods, `gameinfo.gi` ConVars, benchmarks, CVAR index, HP Bar Builder, and Hitsound Builder are created and maintained by **HoppCX** and **jcStani** at [deadlockconfig.com](https://deadlockconfig.com/). This repository exists solely as a verifiable backup mirror.
 
-## Cloudflare Worker + R2 Mirror (`*.workers.dev`)
+## Live Endpoints (GitHub Pages + GitHub Releases)
 
-Live endpoint: **`https://complock-mirror.luxus-1e2.workers.dev`**
-
-Designed to be **100% drop-in compatible** with `deadlockconfig.com` (simply swap the origin URL) while also exposing clean direct endpoints for Shiv:
+Live site: **`https://baxter-society.github.io/complock/`**
 
 | Endpoint | Purpose |
 |---|---|
-| `GET /` | Minimal HTML containing exact `<script id="pack-data" type="application/json">...</script>` |
-| `GET /dl/pack/<file>.z` | Same-origin `200 OK` R2 stream (zero redirects; compatible with origin-pinned clients) |
-| `GET /docs/img/<path>` | Preview `.webp` / `.mp4` / `.webm` media (`?v=` query ignored, immutable cache) |
-| `GET /meta.json` | Compact build/hash metadata (`ETag` / `304` supported) |
-| `GET /pack-data.json` | Direct raw `pack-data.json` (no HTML scraping needed) |
-| `GET /pack-data.mirror.json` | `pack-data` with part URLs rewritten to GitHub Releases |
-| `GET /options.json`, `/gameinfo.gi`, `/manifest.json`, `/enhanced.json`, `/SHA256SUMS` | Direct config, manifest, enhanced HUD++ catalog, and checksum endpoints |
-| `GET /hitsound/` | Svelte 5 + `@ui-sdk/svelte` Hitsound Builder web app |
-| `GET /hitsound/presets.json`, `/hitsound/templates.json`, `/hitsound/presets/<slug>.pcm` | On-demand hitsound presets & Source 2 `.vsnd_c`/`.vsndevts_c` templates from R2 |
-| `GET /hpbars/` | Svelte 5 + `@ui-sdk/svelte` HP Bar Builder web app (3D WebGL stage + direct part editing) |
-| `GET /hpbars/base.vpk`, `/hpbars/scene/<file>` | On-demand base `hpbars.vpk` and 3D Hideout scene meshes/textures from R2 |
-| `GET /health` | Worker healthcheck (`{"ok":true,"service":"complock-mirror"}`) |
-
-To enable automatic R2 updates from `.github/workflows/sync.yml`, add these GitHub repository secrets in `baxter-society/complock`:
-- `CLOUDFLARE_API_TOKEN` (R2 Object Write permission on bucket `complock-mirror`)
-- `CLOUDFLARE_ACCOUNT_ID`
+| `GET /complock/` | Minimal HTML containing exact `<script id="pack-data" type="application/json">...</script>` |
+| `GET /complock/meta.json` | Compact build/hash/release-tag metadata |
+| `GET /complock/pack-data.json` | Direct raw `pack-data.json` (no HTML scraping needed) |
+| `GET /complock/pack-data.mirror.json` | `pack-data` with part URLs rewritten to GitHub Releases |
+| `GET /complock/options.json`, `/gameinfo.gi`, `/manifest.json`, `/enhanced.json`, `/SHA256SUMS` | Direct config, manifest, enhanced HUD++ catalog, and checksum endpoints |
+| `GET /complock/hitsound/` | Svelte 5 + `@ui-sdk/svelte` Hitsound Builder web app (`Send to Shiv` bridge supported) |
+| `GET /complock/hitsound/presets.json`, `/templates.json`, `/presets/<slug>.pcm` | On-demand hitsound presets & Source 2 `.vsnd_c`/`.vsndevts_c` templates |
+| `GET /complock/hpbars/` | Svelte 5 + `@ui-sdk/svelte` HP Bar Builder web app (3D WebGL stage + direct part editing) |
+| `GET /complock/hpbars/base.vpk`, `/hpbars/scene/<file>` | On-demand base `hpbars.vpk` and 3D Hideout scene meshes/textures |
+| `GET /complock/docs/img/<path>` | Preview `.webp` / `.mp4` / `.webm` media |
+| GitHub Releases `https://github.com/baxter-society/complock/releases/download/<tag>/<file>.z` | Immutable verified `.z` pak binaries (standard + enhanced HUD++) and fallback JSON metadata |
 
 ## Repository Layout
 
@@ -41,15 +34,15 @@ To enable automatic R2 updates from `.github/workflows/sync.yml`, add these GitH
 | `data/gameinfo.gi` | Extracted CompLock `gameinfo.gi` |
 | `data/meta.json` | Compact summary (`schema`, `game`, `fetched`, `source`, `source_sha256`, `mirror_repo`, `release_tag`) |
 | `data/manifest.json` | Full inventory of verified `.z` parts (compressed + uncompressed SHA-256, CRC32, sizes) and mirrored site tree hash |
+| `data/enhanced.json` | Enhanced HUD++ side-by-side catalog and checksums |
 | `data/SHA256SUMS` | Sorted SHA-256 checksums for all `data/` files and `.z` pieces |
 | `site/` | Static mirror of `https://deadlockconfig.com/` (home, `/docs/*` pages, `/docs/hpbars/` 3D scene & base VPK, `/docs/hitsound/`, CSS/JS/fonts, and preview media) |
 | `patches/` | Optional Source 2 VPK v2 pak patching stage (`overlay/`, `remove.txt`, `patch.py` per pak — see `patches/README.md`) |
 | `web/` | Svelte 5 + `@ui-sdk/svelte` multi-page builders (`/hitsound/` + `/hpbars/`) |
-| `worker/` | Cloudflare Worker (`wrangler.jsonc`, `src/index.ts`, `@cloudflare/vitest-plugin` tests) |
 | `scripts/sync_complock.py` | Zero-dependency Python 3 sync & verification script |
 | `scripts/extract_hitsound_assets.py` | Extracts hitsound presets (`*.pcm`) and Source 2 templates into `data/hitsound/` |
 | `scripts/vpk_patch.py` | Pure Python 3 Source 2 VPK v2 reader, builder, splitter, and patch runner |
-| `scripts/publish_r2.py` | Uploads `index.html`, `data/*`, `hitsound/*`, preview media, and `.z` parts to R2 via Wrangler |
+| `scripts/build_pages.py` | Stages the static GitHub Pages bundle (`_site/`) from `data/`, `site/`, and `web/dist/` |
 
 ## Pak Patching Pipeline (`patches/`)
 
@@ -74,15 +67,12 @@ python3 scripts/sync_complock.py sync --repo-dir . --parts-dir .work/parts --mir
 # Verify repository data/ + site/ (and .z parts if --parts-dir is supplied)
 python3 scripts/sync_complock.py verify --repo-dir . --parts-dir .work/parts
 
-# Upload data/, preview media, and .z parts to R2
-python3 scripts/publish_r2.py --repo-dir . --parts-dir .work/parts --bucket complock-mirror
-
 # Run Python unit tests
 python3 -m unittest discover -s scripts -p 'test_*.py' -v
 
-# Check, test, and build the Svelte Hitsound Builder
+# Check, test, and build the Svelte builders
 cd web && npm run check && npm test && npm run build
 
-# Typecheck, test, and deploy the Worker (requires web/dist built first)
-cd worker && npm run typecheck && npm test && npm run deploy
+# Stage the static GitHub Pages site locally into _site/
+python3 scripts/build_pages.py --repo-dir . --web-dist web/dist --out-dir _site
 ```

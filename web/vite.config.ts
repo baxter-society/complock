@@ -2,10 +2,11 @@ import { resolve } from "node:path";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig } from "vite";
 
-const WORKER_ORIGIN = "https://complock-mirror.luxus-1e2.workers.dev";
+const PAGES_ORIGIN = "https://baxter-society.github.io";
+const BASE = process.env.VITE_BASE ?? "/complock/";
 
 export default defineConfig({
-  base: "/",
+  base: BASE,
   plugins: [svelte()],
   build: {
     outDir: "dist",
@@ -19,24 +20,24 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      "/hitsound/presets.json": {
-        target: WORKER_ORIGIN,
+      [`${BASE}hitsound/presets.json`]: {
+        target: PAGES_ORIGIN,
         changeOrigin: true,
       },
-      "/hitsound/templates.json": {
-        target: WORKER_ORIGIN,
+      [`${BASE}hitsound/templates.json`]: {
+        target: PAGES_ORIGIN,
         changeOrigin: true,
       },
-      "/hitsound/presets": {
-        target: WORKER_ORIGIN,
+      [`${BASE}hitsound/presets`]: {
+        target: PAGES_ORIGIN,
         changeOrigin: true,
       },
-      "/hpbars/base.vpk": {
-        target: WORKER_ORIGIN,
+      [`${BASE}hpbars/base.vpk`]: {
+        target: PAGES_ORIGIN,
         changeOrigin: true,
       },
-      "/hpbars/scene": {
-        target: WORKER_ORIGIN,
+      [`${BASE}hpbars/scene`]: {
+        target: PAGES_ORIGIN,
         changeOrigin: true,
       },
     },
