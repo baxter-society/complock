@@ -332,7 +332,7 @@ class TestSyncEnhancedPipeline(unittest.TestCase):
             res1 = sc.sync_mirror(
                 repo_dir=repo,
                 parts_dir=parts,
-                mirror_repo="luxus/complock-mirror",
+                mirror_repo="baxter-society/complock",
                 patches_dir=patches,
                 fetched_date="2026-12-06",
                 fetch_fn=fetch_fn,
@@ -361,7 +361,7 @@ class TestSyncEnhancedPipeline(unittest.TestCase):
             res2 = sc.sync_mirror(
                 repo_dir=repo,
                 parts_dir=parts,
-                mirror_repo="luxus/complock-mirror",
+                mirror_repo="baxter-society/complock",
                 patches_dir=patches,
                 fetched_date="2026-12-06",
                 fetch_fn=fetch_fn,
@@ -386,7 +386,7 @@ class TestSyncEnhancedPipeline(unittest.TestCase):
             res3 = sc.sync_mirror(
                 repo_dir=repo,
                 parts_dir=parts,
-                mirror_repo="luxus/complock-mirror",
+                mirror_repo="baxter-society/complock",
                 patches_dir=patches,
                 fetched_date="2026-12-06",
                 fetch_fn=fetch_fn,

@@ -1,4 +1,4 @@
-# complock-mirror
+# complock
 
 Automated archival mirror of **[deadlockconfig.com](https://deadlockconfig.com/)** (CompLock by **HoppCX** and **jcStani**), preserving pack metadata, engine settings (`gameinfo.gi`), verified `.z` pak binaries, and the static site/builders with full git and release history — plus a **Cloudflare Worker + R2** drop-in endpoint and a **Source 2 VPK v2 patching pipeline**.
 
@@ -27,7 +27,7 @@ Designed to be **100% drop-in compatible** with `deadlockconfig.com` (simply swa
 | `GET /hpbars/base.vpk`, `/hpbars/scene/<file>` | On-demand base `hpbars.vpk` and 3D Hideout scene meshes/textures from R2 |
 | `GET /health` | Worker healthcheck (`{"ok":true,"service":"complock-mirror"}`) |
 
-To enable automatic R2 updates from `.github/workflows/sync.yml`, add these GitHub repository secrets in `luxus/complock-mirror`:
+To enable automatic R2 updates from `.github/workflows/sync.yml`, add these GitHub repository secrets in `baxter-society/complock`:
 - `CLOUDFLARE_API_TOKEN` (R2 Object Write permission on bucket `complock-mirror`)
 - `CLOUDFLARE_ACCOUNT_ID`
 
@@ -69,7 +69,7 @@ Before committing or publishing any update, `scripts/sync_complock.py` verifies 
 
 ```sh
 # Sync live site + verify .z parts into .work/parts
-python3 scripts/sync_complock.py sync --repo-dir . --parts-dir .work/parts --mirror-repo luxus/complock-mirror
+python3 scripts/sync_complock.py sync --repo-dir . --parts-dir .work/parts --mirror-repo baxter-society/complock
 
 # Verify repository data/ + site/ (and .z parts if --parts-dir is supplied)
 python3 scripts/sync_complock.py verify --repo-dir . --parts-dir .work/parts

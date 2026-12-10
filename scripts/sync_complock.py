@@ -1328,7 +1328,7 @@ def main(argv: list[str] | None = None) -> int:
     sync_p = sub.add_parser("sync", help="Fetch, verify, and mirror deadlockconfig.com")
     sync_p.add_argument("--repo-dir", default=".")
     sync_p.add_argument("--parts-dir", required=True)
-    sync_p.add_argument("--mirror-repo", default="luxus/complock-mirror")
+    sync_p.add_argument("--mirror-repo", default="baxter-society/complock")
     sync_p.add_argument("--patches-dir")
     sync_p.add_argument("--fetched-date")
     sync_p.add_argument("--force-download", action="store_true")

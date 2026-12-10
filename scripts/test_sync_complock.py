@@ -306,7 +306,7 @@ class TestEndToEndMirrorSync(unittest.TestCase):
             res1 = sc.sync_mirror(
                 repo_dir=repo,
                 parts_dir=parts1,
-                mirror_repo="luxus/complock-mirror",
+                mirror_repo="baxter-society/complock",
                 fetched_date="2026-12-06",
                 fetch_fn=fake_fetch,
                 download_fn=fake_download,
@@ -325,7 +325,7 @@ class TestEndToEndMirrorSync(unittest.TestCase):
             tag = res1["release_tag"]
             hud_url = mirror_json["files"]["hud.vpk"]["parts"][0]["url"]
             self.assertIsInstance(hud_url, str)
-            self.assertTrue(hud_url.startswith(f"https://github.com/luxus/complock-mirror/releases/download/{tag}/hud."))
+            self.assertTrue(hud_url.startswith(f"https://github.com/baxter-society/complock/releases/download/{tag}/hud."))
             nocloth_urls = mirror_json["files"]["nocloth_dir.vpk"]["parts"][0]["url"]
             self.assertIsInstance(nocloth_urls, list)
             self.assertEqual(len(nocloth_urls), 2)
@@ -342,7 +342,7 @@ class TestEndToEndMirrorSync(unittest.TestCase):
             res2 = sc.sync_mirror(
                 repo_dir=repo,
                 parts_dir=parts2,
-                mirror_repo="luxus/complock-mirror",
+                mirror_repo="baxter-society/complock",
                 fetched_date="2026-12-07",
                 fetch_fn=fake_fetch,
                 download_fn=fake_download,

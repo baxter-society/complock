@@ -104,6 +104,7 @@ def publish_r2(
     parts_dir: Path | None,
     include_media: bool,
     include_hpbars: bool = True,
+    include_hitsound: bool = True,
     workers: int,
 ) -> dict[str, int]:
     data_dir = repo_dir / "data"
@@ -112,12 +113,15 @@ def publish_r2(
         raise PublishError(f"Missing {pack_path}")
 
     wrangler_cmd = find_wrangler(repo_dir)
-    tasks: list[tuple[str, Path, str, str]] = []
+    # Upload immutable binary/static assets before mutable manifests (`index.html`,
+    # `data/*.json`) so live readers never observe pointers to un-uploaded `.z` parts.
+    asset_tasks: list[tuple[str, Path, str, str]] = []
+    manifest_tasks: list[tuple[str, Path, str, str]] = []
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp_index = Path(tmp) / "index.html"
         tmp_index.write_bytes(build_dropin_index_html(pack_path.read_bytes()))
-        tasks.append(("index.html", tmp_index, "text/html; charset=utf-8", SHORT_CACHE))
+        manifest_tasks.append(("index.html", tmp_index, "text/html; charset=utf-8", SHORT_CACHE))
 
         for name in [
             "pack-data.json",
@@ -131,11 +135,11 @@ def publish_r2(
             fpath = data_dir / name
             if not fpath.is_file():
                 raise PublishError(f"Missing required data file: {fpath}")
-            tasks.append((f"data/{name}", fpath, guess_content_type(fpath), SHORT_CACHE))
+            manifest_tasks.append((f"data/{name}", fpath, guess_content_type(fpath), SHORT_CACHE))
 
         enhanced_path = data_dir / "enhanced.json"
         if enhanced_path.is_file():
-            tasks.append(
+            manifest_tasks.append(
                 (
                     "data/enhanced.json",
                     enhanced_path,
@@ -144,34 +148,40 @@ def publish_r2(
                 )
             )
 
-        hitsound_dir = data_dir / "hitsound"
         hitsound_count = 0
-        for hs_name in ["presets.json", "templates.json"]:
-            hs_file = hitsound_dir / hs_name
-            if hs_file.is_file():
-                tasks.append(
-                    (f"hitsound/{hs_name}", hs_file, "application/json; charset=utf-8", SHORT_CACHE)
-                )
-                hitsound_count += 1
-        hs_presets_dir = hitsound_dir / "presets"
-        if hs_presets_dir.is_dir():
-            for pcm_file in sorted(hs_presets_dir.glob("*.pcm")):
-                if pcm_file.is_file():
-                    tasks.append(
+        if include_hitsound:
+            hitsound_dir = data_dir / "hitsound"
+            for hs_name in ["presets.json", "templates.json"]:
+                hs_file = hitsound_dir / hs_name
+                if hs_file.is_file():
+                    manifest_tasks.append(
                         (
-                            f"hitsound/presets/{pcm_file.name}",
-                            pcm_file,
-                            "application/octet-stream",
-                            IMMUTABLE_CACHE,
+                            f"hitsound/{hs_name}",
+                            hs_file,
+                            "application/json; charset=utf-8",
+                            SHORT_CACHE,
                         )
                     )
                     hitsound_count += 1
+            hs_presets_dir = hitsound_dir / "presets"
+            if hs_presets_dir.is_dir():
+                for pcm_file in sorted(hs_presets_dir.glob("*.pcm")):
+                    if pcm_file.is_file():
+                        asset_tasks.append(
+                            (
+                                f"hitsound/presets/{pcm_file.name}",
+                                pcm_file,
+                                "application/octet-stream",
+                                IMMUTABLE_CACHE,
+                            )
+                        )
+                        hitsound_count += 1
 
         hpbars_count = 0
         if include_hpbars:
             base_vpk = repo_dir / "site" / "dl" / "game" / "citadel" / "addons" / "hpbars.vpk"
             if base_vpk.is_file():
-                tasks.append(
+                asset_tasks.append(
                     ("hpbars/base.vpk", base_vpk, "application/octet-stream", SHORT_CACHE)
                 )
                 hpbars_count += 1
@@ -179,7 +189,7 @@ def publish_r2(
             if scene_dir.is_dir():
                 for fpath in sorted(scene_dir.iterdir()):
                     if fpath.is_file():
-                        tasks.append(
+                        asset_tasks.append(
                             (
                                 f"hpbars/scene/{fpath.name}",
                                 fpath,
@@ -196,7 +206,7 @@ def publish_r2(
                 for fpath in sorted(img_dir.rglob("*")):
                     if fpath.is_file():
                         rel = fpath.relative_to(img_dir).as_posix()
-                        tasks.append(
+                        asset_tasks.append(
                             (f"docs/img/{rel}", fpath, guess_content_type(fpath), IMMUTABLE_CACHE)
                         )
                         media_count += 1
@@ -205,7 +215,7 @@ def publish_r2(
         if parts_dir is not None and parts_dir.is_dir():
             for fpath in sorted(parts_dir.glob("*.z")):
                 if fpath.is_file():
-                    tasks.append(
+                    asset_tasks.append(
                         (
                             f"dl/pack/{fpath.name}",
                             fpath,
@@ -216,14 +226,16 @@ def publish_r2(
                     parts_count += 1
 
         uploaded = 0
-        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-            futs = [
-                pool.submit(upload_one, wrangler_cmd, bucket, key, path, ct, cc)
-                for key, path, ct, cc in tasks
-            ]
-            for fut in concurrent.futures.as_completed(futs):
-                fut.result()
-                uploaded += 1
+        max_workers = max(1, workers)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
+            for phase in (asset_tasks, manifest_tasks):
+                futs = [
+                    pool.submit(upload_one, wrangler_cmd, bucket, key, path, ct, cc)
+                    for key, path, ct, cc in phase
+                ]
+                for fut in concurrent.futures.as_completed(futs):
+                    fut.result()
+                    uploaded += 1
 
     return {
         "uploaded": uploaded,
@@ -241,6 +253,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--parts-dir")
     parser.add_argument("--no-media", action="store_true")
     parser.add_argument("--no-hpbars", action="store_true")
+    parser.add_argument("--no-hitsound", action="store_true")
     parser.add_argument("--workers", type=int, default=4)
     args = parser.parse_args(argv)
 
@@ -251,6 +264,7 @@ def main(argv: list[str] | None = None) -> int:
             parts_dir=Path(args.parts_dir).resolve() if args.parts_dir else None,
             include_media=not args.no_media,
             include_hpbars=not args.no_hpbars,
+            include_hitsound=not args.no_hitsound,
             workers=args.workers,
         )
     except (PublishError, OSError, UnicodeDecodeError) as err:

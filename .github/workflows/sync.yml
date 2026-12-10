@@ -15,6 +15,11 @@ on:
         required: false
         default: false
         type: boolean
+      publish_r2:
+        description: "Force a full Cloudflare R2 republish (data, media, builders, and parts)"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -26,16 +31,16 @@ concurrency:
 
 env:
   ISSUE_LABEL: sync-failure
-  ISSUE_TITLE: "complock-mirror sync failed"
+  ISSUE_TITLE: "complock sync failed"
 
 jobs:
   sync:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Sync deadlockconfig.com
         id: sync
@@ -49,7 +54,7 @@ jobs:
             --mirror-repo "${{ github.repository }}"
             --github-output "$GITHUB_OUTPUT"
           )
-          if [ "${{ inputs.force_download }}" = "true" ]; then
+          if [ "${{ inputs.force_download }}" = "true" ] || [ "${{ inputs.publish_r2 }}" = "true" ]; then
             args+=(--force-download)
           fi
           python3 scripts/sync_complock.py "${args[@]}" 2>&1 | tee "$RUNNER_TEMP/sync.log"
@@ -78,15 +83,15 @@ jobs:
             echo "Mirror is already up to date."
             exit 0
           fi
-          git config user.name "complock-mirror-bot"
+          git config user.name "complock-bot"
           git config user.email "actions@users.noreply.github.com"
           git add data site
           git commit -m "sync(complock): build ${GAME} (${RELEASE_TAG})"
           git push
 
-      - name: Publish immutable pack binaries release
+      - name: Publish pack binaries release
         id: release
-        if: steps.verify.outcome == 'success' && github.ref == 'refs/heads/main' && steps.sync.outputs.release_needed == 'true'
+        if: steps.verify.outcome == 'success' && github.ref == 'refs/heads/main' && (steps.sync.outputs.release_needed == 'true' || inputs.force_download == true)
         env:
           GH_TOKEN: ${{ github.token }}
           GAME: ${{ steps.sync.outputs.game }}
@@ -94,13 +99,7 @@ jobs:
           SOURCE_SHA256: ${{ steps.sync.outputs.source_sha256 }}
         run: |
           set -euo pipefail
-          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            echo "Immutable release $RELEASE_TAG already exists; skipping upload."
-            exit 0
-          fi
-          notes="CompLock pack archive for Deadlock build ${GAME} (source_sha256: ${SOURCE_SHA256})."
-          assets=(
-            "$RUNNER_TEMP"/parts/*.z
+          meta_assets=(
             data/pack-data.json
             data/pack-data.mirror.json
             data/meta.json
@@ -108,17 +107,24 @@ jobs:
             data/SHA256SUMS
           )
           if [ -f data/enhanced.json ]; then
-            assets+=(data/enhanced.json)
+            meta_assets+=(data/enhanced.json)
           fi
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "Release $RELEASE_TAG already exists; refreshing metadata assets."
+            gh release upload "$RELEASE_TAG" --clobber "${meta_assets[@]}"
+            exit 0
+          fi
+          notes="CompLock pack archive for Deadlock build ${GAME} (source_sha256: ${SOURCE_SHA256})."
           gh release create "$RELEASE_TAG" \
             --target "$(git rev-parse HEAD)" \
             --title "CompLock Packs (build ${GAME})" \
             --notes "$notes" \
-            "${assets[@]}"
+            "$RUNNER_TEMP"/parts/*.z \
+            "${meta_assets[@]}"
 
       - name: Set up Node for R2 publish
-        if: steps.verify.outcome == 'success' && github.ref == 'refs/heads/main' && (steps.sync.outputs.pack_changed == 'true' || steps.sync.outputs.site_changed == 'true' || steps.sync.outputs.release_needed == 'true' || inputs.force_download == true)
-        uses: actions/setup-node@v4
+        if: steps.verify.outcome == 'success' && github.ref == 'refs/heads/main' && (steps.sync.outputs.pack_changed == 'true' || steps.sync.outputs.site_changed == 'true' || steps.sync.outputs.release_needed == 'true' || inputs.force_download == true || inputs.publish_r2 == true)
+        uses: actions/setup-node@v6
         with:
           node-version: "24"
           cache: npm
@@ -126,20 +132,25 @@ jobs:
 
       - name: Publish to Cloudflare R2
         id: r2
-        if: steps.verify.outcome == 'success' && github.ref == 'refs/heads/main' && (steps.sync.outputs.pack_changed == 'true' || steps.sync.outputs.site_changed == 'true' || steps.sync.outputs.release_needed == 'true' || inputs.force_download == true)
+        if: steps.verify.outcome == 'success' && github.ref == 'refs/heads/main' && (steps.sync.outputs.pack_changed == 'true' || steps.sync.outputs.site_changed == 'true' || steps.sync.outputs.release_needed == 'true' || inputs.force_download == true || inputs.publish_r2 == true)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SITE_CHANGED: ${{ steps.sync.outputs.site_changed }}
+          FULL_R2: ${{ inputs.force_download == true || inputs.publish_r2 == true }}
         run: |
           set -euo pipefail
           if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
-            echo "CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID not configured; skipping R2 publish."
+            echo "::warning::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID not configured; skipping R2 publish."
             exit 0
           fi
           npm ci --prefix worker
           args=(--repo-dir . --bucket complock-mirror)
           if compgen -G "$RUNNER_TEMP/parts/*.z" >/dev/null; then
             args+=(--parts-dir "$RUNNER_TEMP/parts")
+          fi
+          if [ "$SITE_CHANGED" != "true" ] && [ "$FULL_R2" != "true" ]; then
+            args+=(--no-media --no-hpbars --no-hitsound)
           fi
           python3 scripts/publish_r2.py "${args[@]}"
 
@@ -163,13 +174,13 @@ jobs:
           fi
           tail_log=$(tail -n 60 "$RUNNER_TEMP/sync.log" 2>/dev/null || echo "No sync.log available.")
           digest=$(printf '%s' "$tail_log" | sha256sum | cut -c1-16)
-          body=$(printf '<!-- complock-mirror:%s -->\n\nSync run failed: %s\n\n```\n%s\n```\n' "$digest" "$run_url" "$tail_log")
+          body=$(printf '<!-- complock-sync:%s -->\n\nSync run failed: %s\n\n```\n%s\n```\n' "$digest" "$run_url" "$tail_log")
           if [ -z "$open" ]; then
-            gh label create "$ISSUE_LABEL" --color d93f0b --description "Scheduled complock-mirror sync failed" 2>/dev/null || true
+            gh label create "$ISSUE_LABEL" --color d93f0b --description "Scheduled complock sync failed" 2>/dev/null || true
             gh issue create --title "$ISSUE_TITLE" --label "$ISSUE_LABEL" --body "$body"
           else
-            seen=$(gh issue view "$open" --json body,comments --jq '[.body] + [.comments[].body] | map(select(contains("complock-mirror:"))) | last')
-            if printf '%s' "$seen" | grep -q "complock-mirror:$digest"; then
+            seen=$(gh issue view "$open" --json body,comments --jq '[.body] + [.comments[].body] | map(select(contains("complock-sync:"))) | last')
+            if printf '%s' "$seen" | grep -q "complock-sync:$digest"; then
               echo "Issue #$open already reports this failure."
             else
               gh issue comment "$open" --body "$body"
