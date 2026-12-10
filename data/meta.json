@@ -4,6 +4,6 @@
   "fetched": "2026-12-10",
   "source": "https://deadlockconfig.com/",
   "source_sha256": "d0496ebc9a31423420e1e151c625fc51bac98b29649adc74a10701858f9bf8be",
-  "mirror_repo": "luxus/complock-mirror",
+  "mirror_repo": "baxter-society/complock",
   "release_tag": "packs-b6860-2ed68946"
 }
