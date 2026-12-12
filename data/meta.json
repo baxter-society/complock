@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "game": "6860",
-  "fetched": "2026-12-10",
+  "fetched": "2026-12-12",
   "source": "https://deadlockconfig.com/",
-  "source_sha256": "9b7a6404d3f0a1706f089d131aa7a3f9ea72cca700c7621a3414c774daacf201",
+  "source_sha256": "454b17bacfb7b8d698df254d28da5dce4995fedb622d11d964490c09ef044e69",
   "mirror_repo": "baxter-society/complock",
-  "release_tag": "packs-b6860-7d1b7afe"
+  "release_tag": "packs-b6860-86dc106b"
 }

@@ -3,7 +3,7 @@
   "game": "6860",
   "fetched": "2026-12-10",
   "mirror_repo": "baxter-society/complock",
-  "release_tag": "packs-b6860-7d1b7afe",
+  "release_tag": "packs-b6860-86dc106b",
   "patches_sha256": "0367f6ee571af3a2fdc3718f622a14cdf23723ab5881c90de988885c4da7311d",
   "enhancements": [
     {
@@ -41,7 +41,7 @@
               "filename": "hud_enhanced.a2cbd7ae99.z",
               "size": 867455,
               "sha256": "16d8ec86d78ccb70dd6213f3fd19ede1d04167a4df646a6d6b6fa44a6dca4665",
-              "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-7d1b7afe/hud_enhanced.a2cbd7ae99.z"
+              "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-86dc106b/hud_enhanced.a2cbd7ae99.z"
             }
           ]
         }
@@ -66,7 +66,7 @@
                 "filename": "hud_nodamage_enhanced.cdb8408026.z",
                 "size": 867725,
                 "sha256": "8f7549579274a4e2a1f816eb45008fa6030ff048a1c713dc4689fec787c277f3",
-                "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-7d1b7afe/hud_nodamage_enhanced.cdb8408026.z"
+                "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-86dc106b/hud_nodamage_enhanced.cdb8408026.z"
               }
             ]
           }
@@ -90,7 +90,7 @@
                 "filename": "hud_vanilla_enhanced.49e830cbc7.z",
                 "size": 867572,
                 "sha256": "7955cefc4dc62901f54e1804dcd8a3543145996d9c8623c969992c34551981f7",
-                "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-7d1b7afe/hud_vanilla_enhanced.49e830cbc7.z"
+                "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-86dc106b/hud_vanilla_enhanced.49e830cbc7.z"
               }
             ]
           }
