@@ -47,11 +47,9 @@
   };
   const ICON = {
     down: "M8 2.5v8.5M4 7.5l4 4 4-4M3 13.5h10",
-    check: "M3.5 8.5l3 3 6-7", play: "M5 3.2v9.6L12.6 8z", app: "M2 3.5h12v9H2zM2 6.5h12",
+    check: "M3.5 8.5l3 3 6-7", play: "M5 3.2v9.6L12.6 8z",
   };
-  // CompLock Updater, the Windows app that installs the pack: its source, and the zip of its newest release (built
-  // there from a version tag, so this link never needs changing)
-  const APP = "https://github.com/jcStani/CompLock-Updater";
+  const APP = "https://github.com/complock/CompLock-Updater";
   const size = n => {
     for (const [u, s] of [["MB", 1 << 20], ["KB", 1 << 10]]) if (n >= s) { const v = n / s; return (v < 10 ? v.toFixed(1) : v.toFixed(0)) + " " + u; }
     return n + " B";
@@ -525,17 +523,18 @@
       h("li", {}, h("span", { text: "gameinfo.gi" }), n ? h("span", { class: "pk-files-size", text: "+" + n + (n > 1 ? " settings" : " setting") }) : null));
   }
 
-  // the Windows app, on Windows: a link to its newest release on GitHub (never to a file name there: they have
-  // changed), and under it what it is, how to start it and that Windows will ask about it
-  function appButton() {
-    if (!/Windows/.test(navigator.userAgent)) return null;
-    return h("div", { class: "pk-getapp" },
-      h("a", { class: "pk-copy", href: APP + "/releases/latest", rel: "noopener",
-        onclick: () => track("app_download", { pack: encode() || "none" }) }, svg(ICON.app), h("span", { text: "Get the Windows app" })),
-      h("p", {}, "Installs the pack and shows when a mod has an update. Download CompLock.exe from its newest release and run it. It isn't signed, so Windows asks before its first run. ",
-        h("a", { href: APP, rel: "noopener", text: "Source" })));
+  // Reuse the hero links and icons, with shorter labels for the receipt.
+  function installerButtons() {
+    const links = Array.from(document.querySelectorAll(".hero .installers a[data-platform]"), source => {
+      const link = source.cloneNode(true);
+      link.querySelector("span").textContent = link.dataset.platform;
+      if (link.dataset.platform === "Windows") {
+        link.addEventListener("click", () => track("app_download", { pack: encode() || "none" }));
+      }
+      return link;
+    });
+    return h("div", { class: "pk-installers", role: "group", "aria-label": "Install CompLock" }, links);
   }
-  // the download button (its progress while it runs), the app, and the status line under them
   function downloadButton() {
     const label = h("span", { text: "Download pack" }), meta = h("span", { class: "btn-meta" });
     const bar = h("span", { class: "pk-progress", "aria-hidden": "true" });
@@ -556,7 +555,7 @@
         status.classList.toggle("bad", s.kind === "error");
       }
     });
-    return [b, appButton(), status];
+    return [b, installerButtons(), status];
   }
   function installSteps() {
     return h("ol", { class: "pk-install" },
@@ -938,7 +937,11 @@
     const card = h("div", { class: "pk-receipt-card" },
       h("p", { class: "pk-kicker", text: "Your pack" }),
       list, est, h("p", { class: "pk-receipt-total" }, h("span", { text: "Download" }), down), downloadButton(),
-      h("details", { class: "pk-receipt-install" }, h("summary", {}, "How to install"), installSteps()));
+      h("details", { class: "pk-receipt-install" }, h("summary", {}, "How to install"),
+        h("p", {}, "On Windows, download CompLock.exe from the v4 release. Windows prompts you before the first run because the app is unsigned. ",
+          h("a", { href: APP, rel: "noopener", text: "Source" })),
+        h("p", {}, "On Linux, open CompLock in Shiv to choose your mods and install the pack."),
+        h("p", {}, h("b", { text: "Manual install" })), installSteps()));
     // When the pack changes, the card's lines glide to their new places from where they are on screen (from the middle
     // of a move too) and the card's height follows; a new line slides in, and one that left fades where it was.
     const moving = new Set();
