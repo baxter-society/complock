@@ -420,7 +420,7 @@
           "size": 5910212,
           "crc": 3323837160,
           "csize": 854956,
-          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-86dc106b/hud.8dd6e9da89.z"
+          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-6b65ca4f/hud.8dd6e9da89.z"
         }
       ]
     },
@@ -433,7 +433,7 @@
           "size": 5911608,
           "crc": 2752477721,
           "csize": 855288,
-          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-86dc106b/hud_nodamage.23087529a5.z"
+          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-6b65ca4f/hud_nodamage.23087529a5.z"
         }
       ]
     },
@@ -446,7 +446,7 @@
           "size": 5910526,
           "crc": 621933317,
           "csize": 855094,
-          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-86dc106b/hud_vanilla.b2314d8541.z"
+          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-6b65ca4f/hud_vanilla.b2314d8541.z"
         }
       ]
     },
@@ -459,7 +459,7 @@
           "size": 24989,
           "crc": 3218033789,
           "csize": 7611,
-          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-86dc106b/soundcap.af99a150bd.z"
+          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-6b65ca4f/soundcap.af99a150bd.z"
         }
       ]
     },
@@ -472,7 +472,7 @@
           "size": 12362072,
           "crc": 1217048914,
           "csize": 2818436,
-          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-86dc106b/particlepruning_stocktracers.fd2a06beb7.z"
+          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-6b65ca4f/particlepruning_stocktracers.fd2a06beb7.z"
         }
       ]
     },
@@ -485,7 +485,7 @@
           "size": 15305007,
           "crc": 1457604157,
           "csize": 3526214,
-          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-86dc106b/particlepruning.3848b0e509.z"
+          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-6b65ca4f/particlepruning.3848b0e509.z"
         }
       ]
     },
@@ -498,7 +498,7 @@
           "size": 35674148,
           "crc": 235679917,
           "csize": 13456428,
-          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-86dc106b/lowdetailmap.0cf44eaf24.z"
+          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-6b65ca4f/lowdetailmap.0cf44eaf24.z"
         }
       ]
     },
@@ -511,7 +511,7 @@
           "size": 105564,
           "crc": 139927679,
           "csize": 32867,
-          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-86dc106b/brighterlighting.ce005dc32d.z"
+          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-6b65ca4f/brighterlighting.ce005dc32d.z"
         }
       ]
     },
@@ -525,8 +525,8 @@
           "crc": 2890753595,
           "csize": 108857509,
           "url": [
-            "https://github.com/baxter-society/complock/releases/download/packs-b6860-86dc106b/nocloth_dir.59db67fa53.0.z",
-            "https://github.com/baxter-society/complock/releases/download/packs-b6860-86dc106b/nocloth_dir.59db67fa53.1.z"
+            "https://github.com/baxter-society/complock/releases/download/packs-b6860-6b65ca4f/nocloth_dir.59db67fa53.0.z",
+            "https://github.com/baxter-society/complock/releases/download/packs-b6860-6b65ca4f/nocloth_dir.59db67fa53.1.z"
           ]
         }
       ]
@@ -540,7 +540,7 @@
           "size": 35737,
           "crc": 2359027217,
           "csize": 6878,
-          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-86dc106b/hpbars.2e75dc886a.z"
+          "url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-6b65ca4f/hpbars.2e75dc886a.z"
         }
       ]
     }

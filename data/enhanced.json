@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "game": "6860",
-  "fetched": "2026-12-10",
+  "fetched": "2026-12-15",
   "mirror_repo": "baxter-society/complock",
-  "release_tag": "packs-b6860-86dc106b",
-  "patches_sha256": "0367f6ee571af3a2fdc3718f622a14cdf23723ab5881c90de988885c4da7311d",
+  "release_tag": "packs-b6860-6b65ca4f",
+  "patches_sha256": "d212844d610bc63933469265ab77df1c82d920e2bd637e8305ad76cbaa937eaa",
   "enhancements": [
     {
       "id": "noZiplineBuff",
@@ -30,18 +30,18 @@
       "parts": [
         {
           "name": "pak01_dir.vpk",
-          "size": 5934697,
-          "crc": 2573164235,
-          "csize": 867455,
-          "url": "/dl/pack/hud_enhanced.a2cbd7ae99.z",
-          "uncompressed_sha256": "a2cbd7ae9967c7d9fbdf62d490c8d3f0d5c2c8024f5cf6d087ded30b17baa014",
+          "size": 5934873,
+          "crc": 839046256,
+          "csize": 867427,
+          "url": "/dl/pack/hud_enhanced.5e314bcb5a.z",
+          "uncompressed_sha256": "5e314bcb5a351787e1c99444234af8efe09dc22da64a1c2c1ebcd3048df38025",
           "pieces": [
             {
-              "source_url": "/dl/pack/hud_enhanced.a2cbd7ae99.z",
-              "filename": "hud_enhanced.a2cbd7ae99.z",
-              "size": 867455,
-              "sha256": "16d8ec86d78ccb70dd6213f3fd19ede1d04167a4df646a6d6b6fa44a6dca4665",
-              "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-86dc106b/hud_enhanced.a2cbd7ae99.z"
+              "source_url": "/dl/pack/hud_enhanced.5e314bcb5a.z",
+              "filename": "hud_enhanced.5e314bcb5a.z",
+              "size": 867427,
+              "sha256": "3fef08529b4f5eb1cfce0b917ada3525e1ea28ce5a225b8a36560433c2289ba4",
+              "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-6b65ca4f/hud_enhanced.5e314bcb5a.z"
             }
           ]
         }
@@ -55,18 +55,18 @@
         "parts": [
           {
             "name": "pak01_dir.vpk",
-            "size": 5936093,
-            "crc": 4256903936,
-            "csize": 867725,
-            "url": "/dl/pack/hud_nodamage_enhanced.cdb8408026.z",
-            "uncompressed_sha256": "cdb840802627770c4b6d750787df3ecc7e781cd7f83f647014fb7344ecfa3308",
+            "size": 5936269,
+            "crc": 1169709203,
+            "csize": 867716,
+            "url": "/dl/pack/hud_nodamage_enhanced.79f02986eb.z",
+            "uncompressed_sha256": "79f02986eba9de49b9e087ecc401f2ed1b75ed821d7b2a0fc3d8eb0755e9d53a",
             "pieces": [
               {
-                "source_url": "/dl/pack/hud_nodamage_enhanced.cdb8408026.z",
-                "filename": "hud_nodamage_enhanced.cdb8408026.z",
-                "size": 867725,
-                "sha256": "8f7549579274a4e2a1f816eb45008fa6030ff048a1c713dc4689fec787c277f3",
-                "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-86dc106b/hud_nodamage_enhanced.cdb8408026.z"
+                "source_url": "/dl/pack/hud_nodamage_enhanced.79f02986eb.z",
+                "filename": "hud_nodamage_enhanced.79f02986eb.z",
+                "size": 867716,
+                "sha256": "e55e796eeae1a61cec8afed39b5c602d4d8e55589e95b3bfc9c64c5394a2495b",
+                "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-6b65ca4f/hud_nodamage_enhanced.79f02986eb.z"
               }
             ]
           }
@@ -79,18 +79,18 @@
         "parts": [
           {
             "name": "pak01_dir.vpk",
-            "size": 5935011,
-            "crc": 3788118735,
-            "csize": 867572,
-            "url": "/dl/pack/hud_vanilla_enhanced.49e830cbc7.z",
-            "uncompressed_sha256": "49e830cbc779ee9682d2fbf5d87b578759c6cb6e36f02c87c1908e4d7e5f323c",
+            "size": 5935187,
+            "crc": 2228010669,
+            "csize": 867545,
+            "url": "/dl/pack/hud_vanilla_enhanced.ad50086007.z",
+            "uncompressed_sha256": "ad5008600759505f4410784d07e68e6038496130b0831eb7555710701bf485fd",
             "pieces": [
               {
-                "source_url": "/dl/pack/hud_vanilla_enhanced.49e830cbc7.z",
-                "filename": "hud_vanilla_enhanced.49e830cbc7.z",
-                "size": 867572,
-                "sha256": "7955cefc4dc62901f54e1804dcd8a3543145996d9c8623c969992c34551981f7",
-                "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-86dc106b/hud_vanilla_enhanced.49e830cbc7.z"
+                "source_url": "/dl/pack/hud_vanilla_enhanced.ad50086007.z",
+                "filename": "hud_vanilla_enhanced.ad50086007.z",
+                "size": 867545,
+                "sha256": "132ecb968b5dabc0848c121d6d4fb718ac85250f784f0439b21a10ff9311fac4",
+                "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-6b65ca4f/hud_vanilla_enhanced.ad50086007.z"
               }
             ]
           }
