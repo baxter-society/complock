@@ -6,8 +6,10 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import re
 import shutil
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -173,7 +175,27 @@ class TestHudEnhancedPatch(unittest.TestCase):
         minimap_js = vrf.read_vjs(out["panorama/scripts/clean_minimap.vjs_c"])
         self.assertIn("elevTick();", minimap_js)
         self.assertIn("syncSelfElev", minimap_js)
+        self.assertIn("HudppSelfMid", minimap_js)
         self.assertIn('make("Panel", icon, "HudppMapElev")', minimap_js)
+
+        if shutil.which("node"):
+            for js_path in [
+                "panorama/scripts/hudpp_settings.vjs_c",
+                "panorama/scripts/hudpp_menu.vjs_c",
+                "panorama/scripts/clean_minimap.vjs_c",
+            ]:
+                js_src = vrf.read_vjs(out[js_path])
+                proc = subprocess.run(
+                    [
+                        "node",
+                        "-e",
+                        'const vm=require("vm"),fs=require("fs");new vm.Script(fs.readFileSync(0,"utf8"));',
+                    ],
+                    input=js_src,
+                    text=True,
+                    capture_output=True,
+                )
+                self.assertEqual(proc.returncode, 0, f"{js_path} syntax error: {proc.stderr}")
 
         for css_path in [
             "panorama/styles/unit_status_icons.vcss_c",
@@ -182,6 +204,8 @@ class TestHudEnhancedPatch(unittest.TestCase):
         ]:
             css = vrf.read_vcss(out[css_path])
             self.assertIn("HudppNoZiplineBuff", css)
+            self.assertIsNone(re.search(r":not\([^)]+\):not\(", css), f"chained :not() in {css_path}")
+            self.assertNotIn("clip: rect(", css)
 
         for css_path in [
             "panorama/styles/clean_minimap.vcss_c",
@@ -191,8 +215,12 @@ class TestHudEnhancedPatch(unittest.TestCase):
             self.assertIn("HudppMI60", css)
             self.assertIn("HudppMI160", css)
             self.assertIn("#HudppMapElev", css)
+            self.assertIn("HudppSelfMid", css)
             self.assertIn("carat_up.vsvg", css)
             self.assertIn("carat_down.vsvg", css)
+            self.assertIn("clip: none;", css)
+            self.assertIsNone(re.search(r":not\([^)]+\):not\(", css), f"chained :not() in {css_path}")
+            self.assertNotIn("clip: rect(", css)
 
         # Idempotent on second application
         out2 = transform(dict(out))

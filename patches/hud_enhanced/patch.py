@@ -67,17 +67,19 @@ _OLDBARS_CSS_RULE = (
 
 _MINIMAP_ELEV_JS = (
     "\n"
-    "  var elevMap = null, elevSelf = null, elevMapHooked = null, elevSelfHooked = null, elevScanMs = 0, elevHi = false, elevLo = false;\n"
+    "  var elevMap = null, elevSelf = null, elevMapHooked = null, elevSelfHooked = null, elevScanMs = 0, elevHi = false, elevLo = false, elevMid = false;\n"
     "\n"
     "  function syncSelfElev() {\n"
     '    var on = !hideout && root.BHasClass("HudppMapElev");\n'
-    "    var hi = false, lo = false;\n"
+    "    var hi = false, lo = false, mid = false;\n"
     "    if (on && ok(elevMap)) {\n"
     '      hi = ok(elevSelf) && elevSelf.BHasClass("arrowUp");\n'
     '      lo = !hi && (elevMap.BHasClass("is_underground") || elevMap.BHasClass("in_tunnels") || (ok(elevSelf) && elevSelf.BHasClass("arrowDown")));\n'
+    "      mid = !hi && !lo;\n"
     "    }\n"
     '    if (hi !== elevHi) { elevHi = hi; root.SetHasClass("HudppSelfHigh", hi); }\n'
     '    if (lo !== elevLo) { elevLo = lo; root.SetHasClass("HudppSelfLow", lo); }\n'
+    '    if (mid !== elevMid) { elevMid = mid; root.SetHasClass("HudppSelfMid", mid); }\n'
     "  }\n"
     "\n"
     "  function elevScan() {\n"
@@ -111,6 +113,7 @@ _MINIMAP_ELEV_JS = (
     '    if (hideout || !root.BHasClass("HudppMapElev")) {\n'
     '      if (elevHi) { elevHi = false; root.SetHasClass("HudppSelfHigh", false); }\n'
     '      if (elevLo) { elevLo = false; root.SetHasClass("HudppSelfLow", false); }\n'
+    '      if (elevMid) { elevMid = false; root.SetHasClass("HudppSelfMid", false); }\n'
     "      return;\n"
     "    }\n"
     "    if (!ok(elevMap) || !ok(elevSelf) || now() >= elevScanMs) elevScan();\n"
@@ -153,18 +156,22 @@ _MM_ELEV_CSS_RULE = (
     "\n"
     "#HudppMapElev { visibility: collapse; width: 10px; height: 10px; horizontal-align: left; vertical-align: top; background-size: 100% 100%; background-repeat: no-repeat; background-position: center; z-index: 43; }\n"
     ".HudppHud.HudppMapElev #hud_minimap.invert_map .map_button.player #HudppMapElev { horizontal-align: right; vertical-align: bottom; }\n"
-    ".HudppHud.HudppMapElev:not(.HudppSelfHigh):not(.HudppSelfLow) #hud_minimap:not(.is_underground):not(.in_tunnels) .map_button.player.arrowUp:not(.localplayer):not(.PlayerDead) #HudppMapElev,\n"
-    ".HudppHud.HudppMapElev.HudppSelfLow #hud_minimap .map_button.player:not(.arrowDown):not(.localplayer):not(.PlayerDead) #HudppMapElev,\n"
-    ".HudppHud.HudppMapElev:not(.HudppSelfHigh) #hud_minimap.is_underground .map_button.player:not(.arrowDown):not(.localplayer):not(.PlayerDead) #HudppMapElev,\n"
-    '.HudppHud.HudppMapElev:not(.HudppSelfHigh) #hud_minimap.in_tunnels .map_button.player:not(.arrowDown):not(.localplayer):not(.PlayerDead) #HudppMapElev { visibility: visible; background-image: url("s2r://panorama/images/icons/carat_up.vsvg"); wash-color: #63FF8D; }\n'
-    ".HudppHud.HudppMapElev:not(.HudppSelfHigh):not(.HudppSelfLow) #hud_minimap:not(.is_underground):not(.in_tunnels) .map_button.player.arrowDown:not(.localplayer):not(.PlayerDead) #HudppMapElev,\n"
-    '.HudppHud.HudppMapElev.HudppSelfHigh #hud_minimap .map_button.player:not(.arrowUp):not(.localplayer):not(.PlayerDead) #HudppMapElev { visibility: visible; background-image: url("s2r://panorama/images/icons/carat_down.vsvg"); wash-color: #FFAA33; }\n'
+    ".HudppHud.HudppMapElev.HudppSelfMid #hud_minimap .map_button.player.arrowUp #HudppMapElev,\n"
+    '.HudppHud.HudppMapElev.HudppSelfLow #hud_minimap .map_button.player #HudppMapElev { visibility: visible; background-image: url("s2r://panorama/images/icons/carat_up.vsvg"); wash-color: #63FF8D; }\n'
+    ".HudppHud.HudppMapElev.HudppSelfMid #hud_minimap .map_button.player.arrowDown #HudppMapElev,\n"
+    '.HudppHud.HudppMapElev.HudppSelfHigh #hud_minimap .map_button.player #HudppMapElev { visibility: visible; background-image: url("s2r://panorama/images/icons/carat_down.vsvg"); wash-color: #FFAA33; }\n'
+    ".HudppHud.HudppMapElev.HudppSelfLow #hud_minimap .map_button.player.arrowDown #HudppMapElev,\n"
+    ".HudppHud.HudppMapElev.HudppSelfHigh #hud_minimap .map_button.player.arrowUp #HudppMapElev,\n"
+    ".HudppHud.HudppMapElev.HudppSelfMid #hud_minimap .map_button.player.arrowUp.PlayerDead #HudppMapElev,\n"
+    ".HudppHud.HudppMapElev.HudppSelfMid #hud_minimap .map_button.player.arrowDown.PlayerDead #HudppMapElev,\n"
+    ".HudppHud.HudppMapElev.HudppSelfLow #hud_minimap .map_button.player.PlayerDead #HudppMapElev,\n"
+    ".HudppHud.HudppMapElev.HudppSelfHigh #hud_minimap .map_button.player.PlayerDead #HudppMapElev { visibility: collapse; }\n"
     ".HudppHud.HudppCleanMM.HudppMapElev #minimap_persp #hud_minimap .map_button.player.enemy,\n"
     ".HudppHud.HudppCleanMM.HudppMapElev #minimap_persp #hud_minimap .map_button.player.enemy.active,\n"
     ".HudppHud.HudppCleanMM.HudppMapElev #minimap_persp #hud_minimap .map_button.player.enemy.arrowUp,\n"
     ".HudppHud.HudppCleanMM.HudppMapElev #minimap_persp #hud_minimap .map_button.player.enemy.arrowDown,\n"
     ".HudppHud.HudppCleanMM.HudppMapElev .gScoreboardOpen #hud_minimap .map_button.player,\n"
-    ".HudppHud.HudppCleanMM.HudppMapElev.gScoreboardOpen #hud_minimap .map_button.player { border-radius: 0px; overflow: noclip; clip: rect(0%, 100%, 100%, 0%); }\n"
+    ".HudppHud.HudppCleanMM.HudppMapElev.gScoreboardOpen #hud_minimap .map_button.player { border-radius: 0px; overflow: noclip; clip: none; }\n"
 )
 
 
