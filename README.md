@@ -43,6 +43,7 @@ Live site: **`https://baxter-society.github.io/complock/`**
 | `scripts/extract_hitsound_assets.py` | Extracts hitsound presets (`*.pcm`) and Source 2 templates into `data/hitsound/` |
 | `scripts/vpk_patch.py` | Pure Python 3 Source 2 VPK v2 reader, builder, splitter, and patch runner |
 | `scripts/build_pages.py` | Stages the static GitHub Pages bundle (`_site/`) from `data/`, `site/`, and `web/dist/` |
+| `scripts/check_parity.mjs` | Checks byte-for-byte parity of generated `.vpk`s, hitsound/hpbars assets, `data/`, `paks`, `enhanced`, and `_site/` against `deadlockconfig.com` |
 
 ## Pak Patching Pipeline (`patches/`)
 
@@ -75,4 +76,11 @@ cd web && npm run check && npm test && npm run build
 
 # Stage the static GitHub Pages site locally into _site/
 python3 scripts/build_pages.py --repo-dir . --web-dist web/dist --out-dir _site
+
+# Check byte-for-byte parity against mirrored or live deadlockconfig.com + GitHub Releases
+node scripts/check_parity.mjs
+node scripts/check_parity.mjs --live --skip-large
+node scripts/check_parity.mjs --parts-dir .work/parts --only paks,enhanced
+node scripts/check_parity.mjs --only hpbars,hitsound,data,paks,enhanced,site
+node scripts/check_parity.mjs --diff-vpk orig.vpk ours.vpk
 ```

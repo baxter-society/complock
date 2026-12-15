@@ -84,7 +84,7 @@ export function encodeMp3(samples: Float32Array): Uint8Array {
   const pcm = new Int16Array(samples.length);
   for (let i = 0; i < samples.length; i += 1) {
     const v = Math.max(-1, Math.min(1, samples[i] ?? 0));
-    pcm[i] = v < 0 ? Math.round(v * 32768) : Math.round(v * 32767);
+    pcm[i] = v < 0 ? v * 32768 : v * 32767;
   }
   const parts: Uint8Array[] = [];
   for (let i = 0; i < pcm.length; i += 1152) {

@@ -213,6 +213,9 @@ function decodeMsAdpcm(
 
 export function toMono44k(d: DecodedAudio): Float32Array {
   const n = d.channels[0]?.length ?? 0;
+  if (d.rate === RATE && d.channels.length === 1 && d.channels[0]) {
+    return d.channels[0];
+  }
   const mono = new Float32Array(n);
   const k = d.channels.length;
   for (let c = 0; c < k; c += 1) {
@@ -256,6 +259,18 @@ export async function decodeAny(buf: ArrayBuffer): Promise<Float32Array> {
   }
   if (!d.channels[0] || d.channels[0].length === 0) {
     throw new Error("The file has no audio.");
+  }
+  if (d.rate !== RATE && typeof OfflineAudioContext !== "undefined") {
+    const len = d.channels[0].length;
+    const outLen = Math.max(1, Math.ceil((len * RATE) / d.rate));
+    const ctx = new OfflineAudioContext(1, outLen, RATE);
+    const ab = ctx.createBuffer(d.channels.length, len, d.rate);
+    d.channels.forEach((c, i) => ab.copyToChannel(new Float32Array(c), i));
+    const src = ctx.createBufferSource();
+    src.buffer = ab;
+    src.connect(ctx.destination);
+    src.start();
+    return (await ctx.startRendering()).getChannelData(0).slice();
   }
   return toMono44k(d);
 }
