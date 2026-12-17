@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "game": "6860",
-  "fetched": "2026-12-12",
+  "fetched": "2026-12-17",
   "source": "https://deadlockconfig.com/",
-  "source_sha256": "454b17bacfb7b8d698df254d28da5dce4995fedb622d11d964490c09ef044e69",
+  "source_sha256": "0e940e3067415ef3eb93afbfc2065ed12c9132aff4b87a384f7b529343be3551",
   "mirror_repo": "baxter-society/complock",
   "release_tag": "packs-b6860-6b65ca4f",
   "parts_sha256": "6b65ca4fbf398679ef872b3cfe81a8c5b930be178f97d92145cc7c66c058dc0d",
@@ -188,7 +188,7 @@
   ],
   "site": {
     "file_count": 153,
-    "total_bytes": 15353400,
-    "tree_sha256": "6633b3935221f48bafd8e63060ed93ccdde17dd0cae327475af1659c5a9259fe"
+    "total_bytes": 15354160,
+    "tree_sha256": "442082a1279235918429a1bc015e0c284ca6b6186b353e5b0722837b207f584c"
   }
 }
