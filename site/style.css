@@ -556,11 +556,9 @@ td:has(> a.file) { white-space: nowrap; }
 .social-mark { width: 0.68em; height: 0.68em; margin-left: 0.32em; fill: var(--muted); vertical-align: 0; transition: fill 0.1s; }
 .social-link:hover .social-mark, .social-link:focus-visible .social-mark { fill: var(--fg); }
 .home .hero .actions { justify-content: flex-start; margin: 0; }
-.home .hero .installers { display: flex; flex-wrap: wrap; gap: 12px; }
 .home .hero .btn-app { min-height: 40px; }
 @media (max-width: 560px) {
-  .home .hero .actions, .home .hero .btn-pack, .home .hero .installers { width: 100%; }
-  .home .hero .btn-app { flex: 1 0 auto; padding-inline: 8px; }
+  .home .hero .actions, .home .hero .btn-pack, .home .hero .btn-app { width: 100%; }
 }
 
 .btn svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

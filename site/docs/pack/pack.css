@@ -330,10 +330,8 @@ html { overflow-anchor: none; }
 .pk-dl .pk-progress { position: absolute; z-index: 0; left: 0; top: 0; bottom: 0; width: 0; background: color-mix(in srgb, var(--accent-ink) 22%, transparent); transition: width 0.2s; }
 .pk-dl.running { cursor: progress; }
 .pk-dl .btn-meta:empty { display: none; }
-.pk-installers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; }
-.pk-installers .btn-app { min-height: 36px; padding-inline: 4px; gap: 6px; }
-.pk-installers .btn-app:focus-visible { position: relative; z-index: 1; }
-.pk-installers svg { width: 16px; height: 16px; }
+.pk-receipt-card .btn-app { min-height: 36px; padding-inline: 4px; gap: 6px; }
+.pk-receipt-card .btn-app svg { width: 16px; height: 16px; }
 .pk-receipt-install p { margin: 0 0 10px; font-size: 13px; line-height: 1.45; }
 .pk-status:empty { display: none; }
 .pk-status { margin: 0; font-size: 13px; color: var(--fg); }

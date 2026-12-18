@@ -26,7 +26,7 @@
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/ibm-plex-mono-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css?v=194df0b9e2">
-<link rel="stylesheet" href="/style.css?v=5af8535047">
+<link rel="stylesheet" href="/style.css?v=370b4922b1">
 <script>(function (r) { r.classList.add("js"); addEventListener("pageswap", function (e) { if (e.viewTransition) r.classList.add("vt-out"); }); addEventListener("pagereveal", function (e) { r.classList.remove("vt-out"); if (!e.viewTransition) return; r.classList.add("vt-in"); var done = function () { r.classList.remove("vt-in"); }; e.viewTransition.finished.then(done, done); }); })(document.documentElement);</script>
 <script src="/docs/js/nav.js?v=f2ad1c9041" defer></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:"denied",wait_for_update:500,region:["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE","IS","LI","NO","GB","CH"]});gtag("js",new Date());gtag("config","G-R32MVT9KME")</script>
@@ -72,6 +72,11 @@
 
 <section class="card" aria-labelledby="install-h">
 <h2 id="install-h">Install</h2>
+<h3><a href="https://github.com/jcStanii/Complock-App/releases/latest" rel="noopener">CompLock installer for Windows and Linux</a></h3>
+<p>On Windows, run <code>CompLock.exe</code>. Windows may show a warning because the app is unsigned.</p>
+<p>On Linux, extract <code>CompLock-linux-x86_64.tar.gz</code> and run <code>./complock</code> inside the <code>CompLock</code> folder.</p>
+<p>Close Deadlock, check <b>Game folder</b>, choose your mods in the app and click <b>Install</b>. Turn off <b>Recommended Video Settings</b> before installing if you want to keep your current graphics settings.</p>
+<h3>Manual install</h3>
 <ol>
 <li>Open the <a href="/#build">Pack Builder</a>, toggle the options you want, and click <b>Download pack</b>.</li>
 <li>In Steam, right-click Deadlock and pick <b>Manage › Browse local files</b>.</li>
@@ -79,21 +84,22 @@
 <li>Extract the zip into the folder Steam opened and let it replace existing files (the zip's <code>game</code> folder merges over Deadlock's <code>game</code> folder).</li>
 <li>Start Deadlock.</li>
 </ol>
-<p>On Windows, the <a href="https://github.com/complock/CompLock-Updater/releases/tag/v4" rel="noopener">CompLock app</a> handles this automatically: it locates your game folder, installs your chosen pack, removes old CompLock files, and leaves your other paks alone.</p>
-<p>On Linux, <a href="https://baxter-society.github.io/shiv/" rel="noopener">install Shiv</a> and open <b>CompLock</b> to choose your mods and install the pack. Baxter Society also maintains a <a href="https://github.com/baxter-society/complock" rel="noopener">CompLock mirror</a> on GitHub.</p>
 <p>Each row in the Pack Builder also has an individual download button for adding a single mod to an existing pack.</p>
 </section>
 
 <section class="card" aria-labelledby="update-h">
 <h2 id="update-h">After an update</h2>
-<p>A Deadlock update can put the stock gameinfo.gi back. The mods only load with CompLock's, so when they stop loading after an update, download the pack again and install it the same way.</p>
+<p>In the app, click <b>Update</b> next to a mod or <b>Update all</b> for the whole pack.</p>
+<p>A Deadlock update can put the stock gameinfo.gi back. If you installed manually and the mods stop loading, download the pack again and install it the same way.</p>
 <p>The Pack Builder remembers your last pack in this browser, and the <code>mods.txt</code> in a pack has a link that opens the Pack Builder with that pack's options.</p>
 </section>
 
 <section class="card" aria-labelledby="remove-h">
 <h2 id="remove-h">Remove</h2>
+<p>In the app, choose <b>More → Remove CompLock from the game</b>. The app leaves other mods in place.</p>
+<h3>Manual removal</h3>
 <ol>
-<li>Delete the <code>pakNN_dir.vpk</code> files and <code>mods.txt</code> in <code>game\citadel\addons</code>.</li>
+<li>Delete only the <code>pakNN_dir.vpk</code> files listed in the pack’s <code>mods.txt</code>, then delete that <code>mods.txt</code> in <code>game\citadel\addons</code>.</li>
 <li>In Steam, right-click Deadlock and pick <b>Properties › Installed Files › Verify integrity of game files</b>. Steam puts the stock gameinfo.gi back.</li>
 </ol>
 </section>
