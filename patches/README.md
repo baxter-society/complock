@@ -16,4 +16,4 @@ When any active patch is present, `sync_complock.py` automatically:
 1. Unpacks the upstream `.z` piece(s) and verifies internal entry CRCs.
 2. Applies `remove.txt`, `overlay/`, and `patch.py`.
 3. Rebuilds a valid Source 2 VPK v2 (including the 48-byte MD5 footer).
-4. Raw-deflates and splits pieces if needed, recomputes `size`, `csize`, `crc`, and the `<sha10>` filename prefix, updates `pack-data.json` + `pack-data.mirror.json`, and re-verifies every piece before publishing.
+4. Raw-deflates and splits pieces if needed, recomputes `size`, `csize`, `crc`, full `sha256`, and the `<sha10>` filename prefix, updates `pack-data.json` + `pack-data.mirror.json`, omits the upstream `pack-data.json.sig` (since it no longer matches mutated JSON), and re-verifies every piece before publishing.

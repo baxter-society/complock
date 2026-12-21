@@ -58,13 +58,15 @@ class TestPakPatchingPipeline(unittest.TestCase):
                 "obsolete/unused.txt": b"remove me",
             }
         )
-        prefix = hashlib.sha256(vpk).hexdigest().lower()[:10]
+        full_sha = hashlib.sha256(vpk).hexdigest().lower()
+        prefix = full_sha[:10]
         chunks = vp.deflate_and_split(vpk)
         self.assertEqual(len(chunks), 1)
         fname = f"hpbars.{prefix}.z"
         (parts_dir / fname).write_bytes(chunks[0])
         return {
             "game": "6860",
+            "revision": 1,
             "gameinfo": 'GameInfo { ConVars { fps_max "0" } }',
             "base": [],
             "option": [],
@@ -76,6 +78,7 @@ class TestPakPatchingPipeline(unittest.TestCase):
                             "name": "pak05_dir.vpk",
                             "size": len(vpk),
                             "crc": zlib.crc32(vpk) & 0xFFFFFFFF,
+                            "sha256": full_sha,
                             "csize": len(chunks[0]),
                             "url": f"/dl/pack/{fname}",
                         }
@@ -149,9 +152,11 @@ class TestPakPatchingPipeline(unittest.TestCase):
                 expected_size=part_meta["size"],
                 expected_csize=part_meta["csize"],
                 expected_crc=part_meta["crc"],
+                expected_sha256=part_meta["sha256"],
                 first_url=part_meta["url"][0],
             )
             self.assertEqual(uncompressed_sha, hashlib.sha256(rebuilt_bytes).hexdigest().lower())
+            self.assertEqual(part_meta["sha256"], uncompressed_sha)
 
 
 if __name__ == "__main__":

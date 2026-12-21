@@ -16,7 +16,7 @@ class BuildPagesTests(unittest.TestCase):
     def _seed_repo(self, root: Path) -> Path:
         data = root / "data"
         data.mkdir(parents=True)
-        for name in (*build_pages.REQUIRED_DATA_FILES, "enhanced.json"):
+        for name in (*build_pages.REQUIRED_DATA_FILES, "pack-data.json.sig", "enhanced.json"):
             (data / name).write_text("{}\n", encoding="utf-8")
 
         presets = data / "hitsound" / "presets"
@@ -53,7 +53,7 @@ class BuildPagesTests(unittest.TestCase):
             out_dir = root / "_site"
 
             res = build_pages.build_pages(repo_dir=root, out_dir=out_dir, web_dist=web_dist)
-            self.assertEqual(res["data_count"], 8)
+            self.assertEqual(res["data_count"], 10)
             self.assertEqual(res["web_count"], 3)
             self.assertEqual(res["hitsound_count"], 3)
             self.assertEqual(res["hpbars_count"], 2)
@@ -64,6 +64,8 @@ class BuildPagesTests(unittest.TestCase):
                 "index.html",
                 "meta.json",
                 "pack-data.json",
+                "pack-data.json.sig",
+                "public-key.txt",
                 "enhanced.json",
                 "hitsound/index.html",
                 "hitsound/presets.json",

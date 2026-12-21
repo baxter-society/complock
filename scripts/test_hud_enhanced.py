@@ -21,6 +21,7 @@ SCRIPTS_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS_DIR))
 
 import sync_complock as sc  # noqa: E402
+import test_sync_complock as tsc  # noqa: E402
 import vpk_patch as vp  # noqa: E402
 import vrf_panorama as vrf  # noqa: E402
 
@@ -306,7 +307,8 @@ class TestSyncEnhancedPipeline(unittest.TestCase):
                 ("hud.vpk", "HUD++", vpk_default),
                 ("hud_nodamage.vpk", "HUD++ with hidden damage numbers", vpk_nodamage),
             ]:
-                prefix = hashlib.sha256(vpk_bytes).hexdigest().lower()[:10]
+                full_sha = hashlib.sha256(vpk_bytes).hexdigest().lower()
+                prefix = full_sha[:10]
                 stem = key.removesuffix(".vpk")
                 fname = f"{stem}.{prefix}.z"
                 url = f"/dl/pack/{fname}"
@@ -320,6 +322,7 @@ class TestSyncEnhancedPipeline(unittest.TestCase):
                             "name": "pak01_dir.vpk",
                             "size": len(vpk_bytes),
                             "crc": zlib.crc32(vpk_bytes) & 0xFFFFFFFF,
+                            "sha256": full_sha,
                             "csize": len(comp),
                             "url": url,
                         }
@@ -328,6 +331,7 @@ class TestSyncEnhancedPipeline(unittest.TestCase):
 
             pack = {
                 "game": "6860",
+                "revision": 100,
                 "gameinfo": 'GameInfo { ConVars { fps_max "0" } }\n',
                 "base": [
                     {
@@ -343,6 +347,9 @@ class TestSyncEnhancedPipeline(unittest.TestCase):
                 "files": files_obj,
             }
             raw_pack_json = json.dumps(pack, separators=(",", ":"))
+            raw_pack_bytes = raw_pack_json.encode("utf-8")
+            pub_b64, sign_fn = tsc.make_ed25519_signer(b"\x44" * 32)
+            sig_b64 = sign_fn(raw_pack_bytes)
             home_html = (
                 "<!doctype html><html><body>"
                 f'<script id="pack-data" type="application/json">{raw_pack_json}</script>'
@@ -350,6 +357,10 @@ class TestSyncEnhancedPipeline(unittest.TestCase):
             ).encode("utf-8")
 
             def fetch_fn(path: str, _limit: int) -> bytes:
+                if path == sc.PACK_FEED_PATH:
+                    return raw_pack_bytes
+                if path == sc.PACK_SIG_PATH:
+                    return sig_b64
                 if path == "/":
                     return home_html
                 return b"<html>ok</html>"
@@ -363,6 +374,8 @@ class TestSyncEnhancedPipeline(unittest.TestCase):
                 mirror_repo="baxter-society/complock",
                 patches_dir=patches,
                 fetched_date="2026-12-06",
+                public_key_b64=pub_b64,
+                sig_retry_delay=0,
                 fetch_fn=fetch_fn,
                 download_fn=download_fn,
             )
@@ -382,7 +395,7 @@ class TestSyncEnhancedPipeline(unittest.TestCase):
             up_piece = files_obj["hud.vpk"]["parts"][0]["url"].rsplit("/", 1)[-1]
             self.assertTrue((parts / up_piece).is_file())
 
-            ver = sc.verify_mirror(repo_dir=repo, parts_dir=parts)
+            ver = sc.verify_mirror(repo_dir=repo, parts_dir=parts, public_key_b64=pub_b64)
             self.assertEqual(ver["verified_parts"], 4)
 
             # Second sync without changes should be a no-op release_needed=False.
@@ -392,6 +405,8 @@ class TestSyncEnhancedPipeline(unittest.TestCase):
                 mirror_repo="baxter-society/complock",
                 patches_dir=patches,
                 fetched_date="2026-12-06",
+                public_key_b64=pub_b64,
+                sig_retry_delay=0,
                 fetch_fn=fetch_fn,
                 download_fn=download_fn,
             )
@@ -417,12 +432,14 @@ class TestSyncEnhancedPipeline(unittest.TestCase):
                 mirror_repo="baxter-society/complock",
                 patches_dir=patches,
                 fetched_date="2026-12-06",
+                public_key_b64=pub_b64,
+                sig_retry_delay=0,
                 fetch_fn=fetch_fn,
                 download_fn=download_fn,
             )
             self.assertTrue(res3["release_needed"])
             self.assertNotEqual(res3["release_tag"], res1["release_tag"])
-            sc.verify_mirror(repo_dir=repo, parts_dir=parts)
+            sc.verify_mirror(repo_dir=repo, parts_dir=parts, public_key_b64=pub_b64)
 
 
 if __name__ == "__main__":

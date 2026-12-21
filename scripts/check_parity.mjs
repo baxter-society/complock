@@ -14,6 +14,12 @@ import vm from "node:vm";
 import zlib from "node:zlib";
 
 export const LIVE_ORIGIN = "https://deadlockconfig.com";
+const USER_AGENT = "baxter-society-shiv-mirror/1.0";
+export const PINNED_PUBLIC_KEY_B64 = "H39tHmpMMh5GnB4Kg0EgEs2BAKlSdC2yOrdskMBzTsU=";
+const ED25519_SPKI_PREFIX = Buffer.from("302a300506032b6570032100", "hex");
+const PACK_FEED_PATH = "/docs/pack/pack-data.json";
+const PACK_SIG_PATH = "/docs/pack/pack-data.json.sig";
+const PACK_PUBKEY_PATH = "/docs/pack/public-key.txt";
 const RATE = 44100;
 const VALID_GROUPS = ["hpbars", "hitsound", "data", "paks", "enhanced", "site"];
 const LARGE_PIECE_BYTES = 20 * 1024 * 1024;
@@ -50,6 +56,21 @@ export function toBuf(u8) {
 
 export function sha256(data) {
   return crypto.createHash("sha256").update(toBuf(data)).digest("hex");
+}
+
+export function verifyPackSignature(packBuf, sigText, pubKeyB64 = PINNED_PUBLIC_KEY_B64) {
+  const pubRaw = Buffer.from(String(pubKeyB64).trim(), "base64");
+  const sigRaw = Buffer.from(String(sigText).trim(), "base64");
+  if (pubRaw.length !== 32 || sigRaw.length !== 64) {
+    return false;
+  }
+  try {
+    const spki = Buffer.concat([ED25519_SPKI_PREFIX, pubRaw]);
+    const keyObj = crypto.createPublicKey({ key: spki, format: "der", type: "spki" });
+    return crypto.verify(null, toBuf(packBuf), keyObj, sigRaw);
+  } catch {
+    return false;
+  }
 }
 
 export function firstDiffOffset(a, b) {
@@ -162,7 +183,7 @@ export async function loadTsModule(repoDir, absPath) {
 
 async function fetchText(url) {
   const resp = await fetch(url, {
-    headers: { "User-Agent": "complock-parity-check" },
+    headers: { "User-Agent": USER_AGENT },
   });
   if (!resp.ok) {
     throw new Error(`HTTP ${resp.status} fetching ${url}`);
@@ -172,7 +193,7 @@ async function fetchText(url) {
 
 async function fetchBytes(url) {
   const resp = await fetch(url, {
-    headers: { "User-Agent": "complock-parity-check" },
+    headers: { "User-Agent": USER_AGENT },
   });
   if (!resp.ok) {
     throw new Error(`HTTP ${resp.status} fetching ${url}`);
@@ -1029,35 +1050,120 @@ function buildExpectedMirrorPackData(rawPack, mirrorRepo, releaseTag) {
 }
 
 /**
- * Check data/ files against original homepage <script id="pack-data"> (and live site/ mirror when --live).
+ * Check data/ files against pinned Ed25519 signature, pack-data feed (or site/index.html offline),
+ * and live site/ mirror when --live.
  */
 export async function checkData({ repoDir, live = false }) {
   const checks = [];
   const dataDir = path.join(repoDir, "data");
 
-  const homeHtml = live
-    ? await fetchText(`${LIVE_ORIGIN}/`)
-    : fs.readFileSync(path.join(repoDir, "site/index.html"), "utf8");
-  const packMatch = homeHtml.match(PACK_DATA_RE);
-  if (!packMatch) {
-    throw new Error("Homepage contains no <script id='pack-data'> element");
-  }
-  const origPackBuf = Buffer.from(packMatch[1], "utf8");
-  const origPackObj = JSON.parse(packMatch[1]);
-
-  const ourPackBuf = fs.readFileSync(path.join(dataDir, "pack-data.json"));
-  const packDiff = firstDiffOffset(origPackBuf, ourPackBuf);
+  const ourPubKeyText = fs.readFileSync(path.join(dataDir, "public-key.txt"), "utf8").trim();
   checks.push(
     makeCheck(
-      "data/pack-data.json matches <script id='pack-data'>",
-      packDiff === null,
-      packDiff === null
-        ? `${origPackBuf.length} bytes (${sha256(origPackBuf).slice(0, 12)})`
-        : `differs at byte ${packDiff}`,
+      "data/public-key.txt matches pinned public key",
+      ourPubKeyText === PINNED_PUBLIC_KEY_B64,
+      ourPubKeyText === PINNED_PUBLIC_KEY_B64
+        ? PINNED_PUBLIC_KEY_B64
+        : `got ${ourPubKeyText}`,
     ),
   );
 
-  const origGameinfoBuf = Buffer.from(origPackObj.gameinfo, "utf8");
+  const ourPackBuf = fs.readFileSync(path.join(dataDir, "pack-data.json"));
+  const ourPackObj = JSON.parse(ourPackBuf.toString("utf8"));
+  const ourSigPath = path.join(dataDir, "pack-data.json.sig");
+  const ourSigText = fs.existsSync(ourSigPath) ? fs.readFileSync(ourSigPath, "utf8") : "";
+  const localSigOk = Boolean(ourSigText) && verifyPackSignature(ourPackBuf, ourSigText, PINNED_PUBLIC_KEY_B64);
+  checks.push(
+    makeCheck(
+      "data/pack-data.json.sig verifies data/pack-data.json (Ed25519)",
+      localSigOk,
+      localSigOk ? "valid signature" : "missing or invalid Ed25519 signature",
+    ),
+  );
+
+  const meta = JSON.parse(fs.readFileSync(path.join(dataDir, "meta.json"), "utf8"));
+  const manifest = JSON.parse(fs.readFileSync(path.join(dataDir, "manifest.json"), "utf8"));
+  const revOk = Number.isInteger(ourPackObj.revision) && ourPackObj.revision > 0;
+  const ourPackSha = sha256(ourPackBuf);
+  const metaRevOk =
+    revOk &&
+    meta.revision === ourPackObj.revision &&
+    manifest.revision === ourPackObj.revision &&
+    meta.source_sha256 === ourPackSha &&
+    manifest.source_sha256 === ourPackSha;
+  checks.push(
+    makeCheck(
+      "data/meta.json and manifest.json match revision and source_sha256",
+      metaRevOk,
+      metaRevOk
+        ? `revision=${ourPackObj.revision} (${ourPackSha.slice(0, 12)})`
+        : `revision/hash mismatch (pack=${ourPackObj.revision}, meta=${meta.revision}, manifest=${manifest.revision})`,
+    ),
+  );
+
+  if (!live) {
+    const homeHtml = fs.readFileSync(path.join(repoDir, "site/index.html"), "utf8");
+    const packMatch = homeHtml.match(PACK_DATA_RE);
+    if (!packMatch) {
+      throw new Error("Homepage contains no <script id='pack-data'> element");
+    }
+    const homePackObj = JSON.parse(packMatch[1]);
+    const ourPackNoRev = { ...ourPackObj };
+    delete ourPackNoRev.revision;
+    const homeMatch = deepEqual(homePackObj, ourPackNoRev);
+    checks.push(
+      makeCheck(
+        "data/pack-data.json matches <script id='pack-data'> (excluding revision)",
+        homeMatch,
+        homeMatch ? `${ourPackBuf.length} bytes (${ourPackSha.slice(0, 12)})` : "differs from homepage pack-data",
+      ),
+    );
+  } else {
+    const [liveFeedBuf, liveSigBuf, livePubKeyText] = await Promise.all([
+      fetchBytes(`${LIVE_ORIGIN}${PACK_FEED_PATH}`),
+      fetchBytes(`${LIVE_ORIGIN}${PACK_SIG_PATH}`),
+      fetchText(`${LIVE_ORIGIN}${PACK_PUBKEY_PATH}`),
+    ]);
+    const livePubTrimmed = livePubKeyText.trim();
+    checks.push(
+      makeCheck(
+        `live ${PACK_PUBKEY_PATH} matches pinned public key`,
+        livePubTrimmed === PINNED_PUBLIC_KEY_B64,
+        livePubTrimmed === PINNED_PUBLIC_KEY_B64
+          ? PINNED_PUBLIC_KEY_B64
+          : `got ${livePubTrimmed}`,
+      ),
+    );
+    const liveSigOk = verifyPackSignature(liveFeedBuf, liveSigBuf.toString("utf8"), PINNED_PUBLIC_KEY_B64);
+    checks.push(
+      makeCheck(
+        `live ${PACK_SIG_PATH} verifies live ${PACK_FEED_PATH} (Ed25519)`,
+        liveSigOk,
+        liveSigOk ? "valid signature" : "invalid live Ed25519 signature",
+      ),
+    );
+    const feedDiff = firstDiffOffset(liveFeedBuf, ourPackBuf);
+    checks.push(
+      makeCheck(
+        `data/pack-data.json matches live ${PACK_FEED_PATH}`,
+        feedDiff === null,
+        feedDiff === null
+          ? `${liveFeedBuf.length} bytes (${sha256(liveFeedBuf).slice(0, 12)})`
+          : `differs at byte ${feedDiff}`,
+      ),
+    );
+    const ourSigBuf = fs.existsSync(ourSigPath) ? fs.readFileSync(ourSigPath) : Buffer.alloc(0);
+    const sigDiff = firstDiffOffset(liveSigBuf, ourSigBuf);
+    checks.push(
+      makeCheck(
+        `data/pack-data.json.sig matches live ${PACK_SIG_PATH}`,
+        sigDiff === null,
+        sigDiff === null ? `${liveSigBuf.length} bytes` : `differs at byte ${sigDiff}`,
+      ),
+    );
+  }
+
+  const origGameinfoBuf = Buffer.from(ourPackObj.gameinfo, "utf8");
   const ourGameinfoBuf = fs.readFileSync(path.join(dataDir, "gameinfo.gi"));
   const giDiff = firstDiffOffset(origGameinfoBuf, ourGameinfoBuf);
   checks.push(
@@ -1068,7 +1174,7 @@ export async function checkData({ repoDir, live = false }) {
     ),
   );
 
-  const expectedOptions = { ...origPackObj };
+  const expectedOptions = { ...ourPackObj };
   delete expectedOptions.gameinfo;
   const ourOptions = JSON.parse(fs.readFileSync(path.join(dataDir, "options.json"), "utf8"));
   const optOk = deepEqual(expectedOptions, ourOptions);
@@ -1080,9 +1186,8 @@ export async function checkData({ repoDir, live = false }) {
     ),
   );
 
-  const manifest = JSON.parse(fs.readFileSync(path.join(dataDir, "manifest.json"), "utf8"));
   const expectedMirror = buildExpectedMirrorPackData(
-    origPackObj,
+    ourPackObj,
     String(manifest.mirror_repo),
     String(manifest.release_tag),
   );
@@ -1202,7 +1307,11 @@ export async function checkStagedSite({ repoDir, siteDir, explicit = false }) {
   const dataDir = path.join(repoDir, "data");
   const mirrorSiteDir = path.join(repoDir, "site");
 
-  for (const fname of ["pack-data.json", "gameinfo.gi", "options.json"]) {
+  const stagedDataFiles = ["pack-data.json", "public-key.txt", "gameinfo.gi", "options.json"];
+  if (fs.existsSync(path.join(dataDir, "pack-data.json.sig"))) {
+    stagedDataFiles.push("pack-data.json.sig");
+  }
+  for (const fname of stagedDataFiles) {
     const src = fs.readFileSync(path.join(dataDir, fname));
     const dstPath = path.join(resolvedSiteDir, fname);
     if (!fs.existsSync(dstPath)) {
@@ -1405,7 +1514,7 @@ export function computePatchDirSha256(patchDir) {
 
 async function streamUrlMeta(url) {
   const resp = await fetch(url, {
-    headers: { "User-Agent": "complock-parity-check" },
+    headers: { "User-Agent": USER_AGENT },
   });
   if (!resp.ok || !resp.body) {
     throw new Error(`HTTP ${resp.status} fetching ${url}`);
@@ -1422,7 +1531,7 @@ async function streamUrlMeta(url) {
 
 async function openUrlStream(url) {
   const resp = await fetch(url, {
-    headers: { "User-Agent": "complock-parity-check" },
+    headers: { "User-Agent": USER_AGENT },
   });
   if (!resp.ok || !resp.body) {
     throw new Error(`HTTP ${resp.status} fetching ${url}`);
@@ -1542,9 +1651,11 @@ export async function checkPaks({ repoDir, live = false, partsDir = null, skipLa
       rawPart.size === part.size &&
       rawPart.csize === part.csize &&
       rawPart.crc === part.crc &&
+      rawPart.sha256 === part.uncompressed_sha256 &&
       mirPart.size === part.size &&
       mirPart.csize === part.csize &&
       mirPart.crc === part.crc &&
+      mirPart.sha256 === part.uncompressed_sha256 &&
       deepEqual(
         rawUrls,
         pieces.map((pc) => pc.source_url),

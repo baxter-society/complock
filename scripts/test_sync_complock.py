@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import sys
@@ -29,6 +30,39 @@ def make_synthetic_vpk(payload: bytes) -> tuple[bytes, int, int, str]:
     crc = zlib.crc32(vpk) & 0xFFFFFFFF
     sha = hashlib.sha256(vpk).hexdigest().lower()
     return vpk, len(vpk), crc, sha
+
+
+def _ed_encode_point(pt: tuple[int, int, int, int]) -> bytes:
+    x, y, z, _ = pt
+    zi = pow(z, -1, sc._ED25519_P)
+    ax = (x * zi) % sc._ED25519_P
+    ay = (y * zi) % sc._ED25519_P
+    out = bytearray(ay.to_bytes(32, "little"))
+    out[31] |= (ax & 1) << 7
+    return bytes(out)
+
+
+def make_ed25519_signer(seed: bytes) -> tuple[str, object]:
+    """Deterministic RFC 8032 Ed25519 signer returning `(pubkey_b64, sign_b64_fn)`."""
+    digest = hashlib.sha512(seed).digest()
+    a = int.from_bytes(digest[:32], "little")
+    a &= (1 << 254) - 8
+    a |= 1 << 254
+    prefix = digest[32:]
+    pub_bytes = _ed_encode_point(sc._ed_mul(sc._ED25519_B, a))
+    pub_b64 = base64.b64encode(pub_bytes).decode("ascii")
+
+    def sign_b64(message: bytes) -> bytes:
+        r = int.from_bytes(hashlib.sha512(prefix + message).digest(), "little") % sc._ED25519_L
+        r_bytes = _ed_encode_point(sc._ed_mul(sc._ED25519_B, r))
+        k = (
+            int.from_bytes(hashlib.sha512(r_bytes + pub_bytes + message).digest(), "little")
+            % sc._ED25519_L
+        )
+        s = (r + k * a) % sc._ED25519_L
+        return base64.b64encode(r_bytes + s.to_bytes(32, "little"))
+
+    return pub_b64, sign_b64
 
 
 class TestCloudflareNormalization(unittest.TestCase):
@@ -176,9 +210,84 @@ class TestUrlAndPartVerification(unittest.TestCase):
                     first_url="/dl/pack/bad.z",
                 )
 
+            # Full SHA-256 mismatch is rejected even when the 10-char URL prefix matches.
+            bad_full_sha = sha[:10] + ("0" if sha[10] != "0" else "1") + sha[11:]
+            with self.assertRaises(sc.SyncError):
+                sc.verify_part_pieces(
+                    [p_single],
+                    expected_size=size,
+                    expected_csize=len(compressed),
+                    expected_crc=crc,
+                    expected_sha256=bad_full_sha,
+                    first_url=f"/dl/pack/{p_single.name}",
+                )
+
+    def test_resolve_part_url(self) -> None:
+        self.assertEqual(sc.resolve_part_url("/dl/pack/a.z"), "/dl/pack/a.z")
+        self.assertEqual(sc.resolve_part_url("dl/pack/a.z"), "/dl/pack/a.z")
+        self.assertEqual(
+            sc.resolve_part_url("https://deadlockconfig.com/dl/pack/a.z"),
+            "/dl/pack/a.z",
+        )
+        for bad in [
+            "",
+            "https://evil.example/dl/pack/a.z",
+            "http://deadlockconfig.com/dl/pack/a.z",
+            "//evil.example/dl/pack/a.z",
+            "/dl/pack/../secret.z",
+            "dl/pack/../secret.z",
+            "/dl/pack/a.z?x=1",
+            "/dl/pack/a.z#frag",
+            "/dl\\pack/a.z",
+            "/dl/pack/a b.z",
+        ]:
+            with self.assertRaises(sc.SyncError, msg=f"expected rejection for {bad!r}"):
+                sc.resolve_part_url(bad)
+
+
+class TestEd25519Verification(unittest.TestCase):
+    def test_rfc8032_vectors_and_rejections(self) -> None:
+        vectors = [
+            (
+                "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+                "",
+                "e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e06522490155"
+                "5fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b",
+            ),
+            (
+                "3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c",
+                "72",
+                "92a009a9f0d4cab8720e820b5f642540a2b27b5416503f8fb3762223ebdb69da"
+                "085ac1e43e15996e458f3613d0f11d8c387b2eaeb4302aeeb00d291612bb0c00",
+            ),
+            (
+                "fc51cd8e6218a1a38da47ed00230f0580816ed13ba3303ac5deb911548908025",
+                "af82",
+                "6291d657deec24024827e69c3abe01a30ce548a284743a445e3680d7db5ac3ac"
+                "18ff9b538d16f290ae67f760984dc6594a7c15e9716ed28dc027beceea1ec40a",
+            ),
+        ]
+        for pk_hex, msg_hex, sig_hex in vectors:
+            pk = bytes.fromhex(pk_hex)
+            msg = bytes.fromhex(msg_hex)
+            sig = bytes.fromhex(sig_hex)
+            self.assertTrue(sc.verify_ed25519_signature(pk, msg, sig))
+            bad_sig = bytearray(sig)
+            bad_sig[0] ^= 1
+            self.assertFalse(sc.verify_ed25519_signature(pk, msg, bytes(bad_sig)))
+            self.assertFalse(sc.verify_ed25519_signature(pk, msg + b"\x00", sig))
+            non_canonical = sig[:32] + sc._ED25519_L.to_bytes(32, "little")
+            self.assertFalse(sc.verify_ed25519_signature(pk, msg, non_canonical))
+            self.assertFalse(sc.verify_ed25519_signature(pk[:-1], msg, sig))
+
 
 class TestEndToEndMirrorSync(unittest.TestCase):
-    def _build_fixture(self) -> tuple[dict[str, bytes], bytes, str, str]:
+    def _build_fixture(
+        self,
+        *,
+        revision: int = 100,
+        sign_fn: object | None = None,
+    ) -> tuple[dict[str, bytes], bytes, bytes, str, str]:
         vpk1, sz1, crc1, sha1 = make_synthetic_vpk(b"hud-content-" * 30)
         z1 = raw_deflate(vpk1)
         u1 = f"/dl/pack/hud.{sha1[:10]}.z"
@@ -191,6 +300,7 @@ class TestEndToEndMirrorSync(unittest.TestCase):
 
         pack_obj = {
             "game": "6860",
+            "revision": revision,
             "gameinfo": 'GameInfo {\n\tConVars {\n\t\tfps_max "0"\n\t}\n}\n',
             "base": [{"id": "hud", "title": "HUD++", "pak": "hud.vpk"}],
             "option": [
@@ -210,6 +320,7 @@ class TestEndToEndMirrorSync(unittest.TestCase):
                             "name": "pak01_dir.vpk",
                             "size": sz1,
                             "crc": crc1,
+                            "sha256": sha1,
                             "csize": len(z1),
                             "url": u1,
                         }
@@ -222,6 +333,7 @@ class TestEndToEndMirrorSync(unittest.TestCase):
                             "name": "pak07_dir.vpk",
                             "size": sz2,
                             "crc": crc2,
+                            "sha256": sha2,
                             "csize": len(z2),
                             "url": [u2_0, u2_1],
                         }
@@ -230,6 +342,8 @@ class TestEndToEndMirrorSync(unittest.TestCase):
             },
         }
         pack_raw_str = json.dumps(pack_obj, separators=(",", ":"))
+        pack_raw_bytes = pack_raw_str.encode("utf-8")
+        sig_b64 = sign_fn(pack_raw_bytes) if callable(sign_fn) else b""
         homepage = (
             '<!doctype html><html><head>'
             '<link rel="stylesheet" href="/style.css?v=abc">'
@@ -247,6 +361,8 @@ class TestEndToEndMirrorSync(unittest.TestCase):
 
         site_map: dict[str, bytes] = {
             "/": homepage,
+            sc.PACK_FEED_PATH: pack_raw_bytes,
+            sc.PACK_SIG_PATH: sig_b64,
             "/docs/about/": (
                 f'<a href="/cdn-cgi/l/email-protection#{encode_cfemail("hi@deadlockconfig.com", 0x12)}">'
                 f'<span class="__cf_email__" data-cfemail="{encode_cfemail("hi@deadlockconfig.com", 0x12)}">[email]</span></a>'
@@ -274,10 +390,11 @@ class TestEndToEndMirrorSync(unittest.TestCase):
             u2_0: z2[:mid],
             u2_1: z2[mid:],
         }
-        return site_map, pack_raw_str.encode("utf-8"), u1, u2_0
+        return site_map, pack_raw_bytes, sig_b64, u1, u2_0
 
     def test_sync_verify_idempotency_and_orphan_pruning(self) -> None:
-        site_map, pack_raw_bytes, _, _ = self._build_fixture()
+        pub_b64, sign_fn = make_ed25519_signer(b"\x11" * 32)
+        site_map, pack_raw_bytes, sig_b64, _, _ = self._build_fixture(sign_fn=sign_fn)
         download_calls: list[str] = []
 
         def fake_fetch(path: str, _limit: int) -> bytes:
@@ -308,15 +425,25 @@ class TestEndToEndMirrorSync(unittest.TestCase):
                 parts_dir=parts1,
                 mirror_repo="baxter-society/complock",
                 fetched_date="2026-12-06",
+                public_key_b64=pub_b64,
+                sig_retry_delay=0,
                 fetch_fn=fake_fetch,
                 download_fn=fake_download,
             )
+            self.assertEqual(res1["revision"], 100)
             self.assertTrue(res1["release_needed"])
             self.assertTrue(res1["pack_changed"])
             self.assertTrue(res1["site_changed"])
             self.assertEqual(len(download_calls), 3)
             self.assertFalse(stale.exists())
             self.assertEqual((repo / "data" / "pack-data.json").read_bytes(), pack_raw_bytes)
+            self.assertEqual((repo / "data" / "pack-data.json.sig").read_bytes(), sig_b64)
+            self.assertEqual((repo / "data" / "public-key.txt").read_text("utf-8"), pub_b64)
+            meta1 = json.loads((repo / "data" / "meta.json").read_text("utf-8"))
+            manifest1 = json.loads((repo / "data" / "manifest.json").read_text("utf-8"))
+            self.assertEqual(meta1["revision"], 100)
+            self.assertEqual(manifest1["revision"], 100)
+            self.assertEqual(meta1["source"], f"{sc.SITE_ORIGIN}{sc.PACK_FEED_PATH}")
             self.assertTrue((repo / "site" / "docs" / "hpbars" / "scene" / "hero.bin").is_file())
             self.assertTrue((repo / "site" / "dl" / "game" / "citadel" / "addons" / "hpbars.vpk").is_file())
 
@@ -330,8 +457,9 @@ class TestEndToEndMirrorSync(unittest.TestCase):
             self.assertIsInstance(nocloth_urls, list)
             self.assertEqual(len(nocloth_urls), 2)
 
-            ver1 = sc.verify_mirror(repo_dir=repo, parts_dir=parts1)
+            ver1 = sc.verify_mirror(repo_dir=repo, parts_dir=parts1, public_key_b64=pub_b64)
             self.assertEqual(ver1["verified_parts"], 2)
+            self.assertEqual(ver1["revision"], 100)
 
             # Second sync with rotated Cloudflare cfemail key must be a total no-op and avoid re-downloading .z parts.
             site_map["/docs/about/"] = (
@@ -344,6 +472,8 @@ class TestEndToEndMirrorSync(unittest.TestCase):
                 parts_dir=parts2,
                 mirror_repo="baxter-society/complock",
                 fetched_date="2026-12-07",
+                public_key_b64=pub_b64,
+                sig_retry_delay=0,
                 fetch_fn=fake_fetch,
                 download_fn=fake_download,
             )
@@ -354,6 +484,130 @@ class TestEndToEndMirrorSync(unittest.TestCase):
             self.assertEqual(
                 json.loads((repo / "data" / "meta.json").read_text("utf-8"))["fetched"],
                 "2026-12-06",
+            )
+
+    def test_signature_retry_on_cache_skew_and_fail_closed(self) -> None:
+        pub_b64, sign_fn = make_ed25519_signer(b"\x22" * 32)
+        site_map, _, valid_sig, _, _ = self._build_fixture(revision=100, sign_fn=sign_fn)
+        stale_sig = sign_fn(b'{"stale":true}')
+        sleeps: list[float] = []
+        sig_attempts = 0
+
+        def skew_fetch(path: str, _limit: int) -> bytes:
+            nonlocal sig_attempts
+            if path == sc.PACK_SIG_PATH:
+                sig_attempts += 1
+                return stale_sig if sig_attempts == 1 else valid_sig
+            if path in site_map:
+                return site_map[path]
+            clean = path.split("?", 1)[0]
+            if clean in site_map:
+                return site_map[clean]
+            raise sc.SyncError(f"404: {path}")
+
+        def fake_download(path: str, dest: Path, _limit: int) -> None:
+            sc.write_atomic(dest, site_map[path])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            parts = root / "parts"
+            repo.mkdir()
+
+            res = sc.sync_mirror(
+                repo_dir=repo,
+                parts_dir=parts,
+                mirror_repo="baxter-society/complock",
+                fetched_date="2026-12-06",
+                public_key_b64=pub_b64,
+                sig_retry_delay=305,
+                sleep_fn=sleeps.append,
+                fetch_fn=skew_fetch,
+                download_fn=fake_download,
+            )
+            self.assertEqual(res["revision"], 100)
+            self.assertEqual(sig_attempts, 2)
+            self.assertEqual(sleeps, [305])
+
+            # Two consecutive bad signatures fail closed and keep previous verified data/.
+            saved_pack = (repo / "data" / "pack-data.json").read_bytes()
+            saved_meta = (repo / "data" / "meta.json").read_bytes()
+            bad_sleeps: list[float] = []
+
+            def always_bad_sig(path: str, _limit: int) -> bytes:
+                if path == sc.PACK_SIG_PATH:
+                    return stale_sig
+                return site_map[path.split("?", 1)[0]] if path not in site_map else site_map[path]
+
+            with self.assertRaises(sc.SignatureVerificationError):
+                sc.sync_mirror(
+                    repo_dir=repo,
+                    parts_dir=parts,
+                    mirror_repo="baxter-society/complock",
+                    fetched_date="2026-12-07",
+                    public_key_b64=pub_b64,
+                    sig_retry_delay=305,
+                    sleep_fn=bad_sleeps.append,
+                    fetch_fn=always_bad_sig,
+                    download_fn=fake_download,
+                )
+            self.assertEqual(bad_sleeps, [305])
+            self.assertEqual((repo / "data" / "pack-data.json").read_bytes(), saved_pack)
+            self.assertEqual((repo / "data" / "meta.json").read_bytes(), saved_meta)
+
+    def test_rejects_older_revision_and_preserves_verified_data(self) -> None:
+        pub_b64, sign_fn = make_ed25519_signer(b"\x33" * 32)
+        new_map, new_bytes, _, _, _ = self._build_fixture(revision=200, sign_fn=sign_fn)
+        old_map, _, _, _, _ = self._build_fixture(revision=199, sign_fn=sign_fn)
+
+        def make_fetch(mapping: dict[str, bytes]):
+            def _fetch(path: str, _limit: int) -> bytes:
+                if path in mapping:
+                    return mapping[path]
+                clean = path.split("?", 1)[0]
+                if clean in mapping:
+                    return mapping[clean]
+                raise sc.SyncError(f"404: {path}")
+
+            return _fetch
+
+        def make_dl(mapping: dict[str, bytes]):
+            def _dl(path: str, dest: Path, _limit: int) -> None:
+                sc.write_atomic(dest, mapping[path])
+
+            return _dl
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            parts = root / "parts"
+            repo.mkdir()
+
+            sc.sync_mirror(
+                repo_dir=repo,
+                parts_dir=parts,
+                mirror_repo="baxter-society/complock",
+                fetched_date="2026-12-06",
+                public_key_b64=pub_b64,
+                sig_retry_delay=0,
+                fetch_fn=make_fetch(new_map),
+                download_fn=make_dl(new_map),
+            )
+            with self.assertRaisesRegex(sc.SyncError, "older pack-data revision"):
+                sc.sync_mirror(
+                    repo_dir=repo,
+                    parts_dir=parts,
+                    mirror_repo="baxter-society/complock",
+                    fetched_date="2026-12-07",
+                    public_key_b64=pub_b64,
+                    sig_retry_delay=0,
+                    fetch_fn=make_fetch(old_map),
+                    download_fn=make_dl(old_map),
+                )
+            self.assertEqual((repo / "data" / "pack-data.json").read_bytes(), new_bytes)
+            self.assertEqual(
+                json.loads((repo / "data" / "meta.json").read_text("utf-8"))["revision"],
+                200,
             )
 
 

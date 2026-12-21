@@ -71,7 +71,7 @@ test("checkHpBars passes 100% against real repository", async () => {
 test("checkData and checkStagedSite pass on synced data/staged site and fail on mutations", async () => {
   const dataRes = await checkData({ repoDir: REPO_DIR, live: false });
   assert.equal(dataRes.ok, true, JSON.stringify(dataRes, null, 2));
-  assert.equal(dataRes.passed, 4);
+  assert.equal(dataRes.passed, 7);
 
   const tmp = makeTempDir("complock-parity-site-");
   try {
@@ -121,6 +121,30 @@ test("checkData and checkStagedSite pass on synced data/staged site and fail on 
     assert.equal(dataFail.ok, false);
     const giCheck = dataFail.checks.find((c) => c.name === "data/gameinfo.gi matches pack-data.gameinfo");
     assert.ok(giCheck && !giCheck.ok);
+
+    // Tamper with data/pack-data.json and data/pack-data.json.sig and verify Ed25519 fails
+    fs.writeFileSync(path.join(fakeRepo, "data", "gameinfo.gi"), fs.readFileSync(path.join(REPO_DIR, "data", "gameinfo.gi")));
+    fs.writeFileSync(
+      path.join(fakeRepo, "data", "pack-data.json"),
+      `${fs.readFileSync(path.join(REPO_DIR, "data", "pack-data.json"), "utf8")} `,
+    );
+    const packSigFail = await checkData({ repoDir: fakeRepo, live: false });
+    assert.equal(packSigFail.ok, false);
+    const sigCheck1 = packSigFail.checks.find((c) =>
+      c.name.includes("pack-data.json.sig verifies data/pack-data.json"),
+    );
+    assert.ok(sigCheck1 && !sigCheck1.ok);
+
+    fs.copyFileSync(path.join(REPO_DIR, "data", "pack-data.json"), path.join(fakeRepo, "data", "pack-data.json"));
+    const origSig = Buffer.from(fs.readFileSync(path.join(REPO_DIR, "data", "pack-data.json.sig"), "utf8").trim(), "base64");
+    origSig[0] ^= 1;
+    fs.writeFileSync(path.join(fakeRepo, "data", "pack-data.json.sig"), origSig.toString("base64"));
+    const sigTamperFail = await checkData({ repoDir: fakeRepo, live: false });
+    assert.equal(sigTamperFail.ok, false);
+    const sigCheck2 = sigTamperFail.checks.find((c) =>
+      c.name.includes("pack-data.json.sig verifies data/pack-data.json"),
+    );
+    assert.ok(sigCheck2 && !sigCheck2.ok);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

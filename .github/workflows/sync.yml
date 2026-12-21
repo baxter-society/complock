@@ -95,7 +95,7 @@ jobs:
 
       - name: Publish pack binaries release
         id: release
-        if: steps.verify.outcome == 'success' && github.ref == 'refs/heads/main' && (steps.sync.outputs.release_needed == 'true' || inputs.force_download == true)
+        if: steps.verify.outcome == 'success' && github.ref == 'refs/heads/main' && (steps.sync.outputs.release_needed == 'true' || steps.sync.outputs.pack_changed == 'true' || inputs.force_download == true)
         env:
           GH_TOKEN: ${{ github.token }}
           GAME: ${{ steps.sync.outputs.game }}
@@ -106,10 +106,14 @@ jobs:
           meta_assets=(
             data/pack-data.json
             data/pack-data.mirror.json
+            data/public-key.txt
             data/meta.json
             data/manifest.json
             data/SHA256SUMS
           )
+          if [ -f data/pack-data.json.sig ]; then
+            meta_assets+=(data/pack-data.json.sig)
+          fi
           if [ -f data/enhanced.json ]; then
             meta_assets+=(data/enhanced.json)
           fi

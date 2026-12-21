@@ -351,7 +351,8 @@ def apply_pak_patches(
         rebuilt_vpk = build_vpk(entries)
         new_size = len(rebuilt_vpk)
         new_crc = zlib.crc32(rebuilt_vpk) & 0xFFFFFFFF
-        new_prefix = hashlib.sha256(rebuilt_vpk).hexdigest().lower()[:10]
+        new_sha256 = hashlib.sha256(rebuilt_vpk).hexdigest().lower()
+        new_prefix = new_sha256[:10]
         chunks = deflate_and_split(rebuilt_vpk, max_piece_bytes=max_piece_bytes)
         new_csize = sum(len(c) for c in chunks)
 
@@ -374,6 +375,7 @@ def apply_pak_patches(
         part["size"] = new_size
         part["csize"] = new_csize
         part["crc"] = new_crc
+        part["sha256"] = new_sha256
         any_modified = True
 
     return patched, any_modified

@@ -12,6 +12,7 @@ from pathlib import Path
 REQUIRED_DATA_FILES = (
     "pack-data.json",
     "pack-data.mirror.json",
+    "public-key.txt",
     "options.json",
     "gameinfo.gi",
     "meta.json",
@@ -40,6 +41,8 @@ def build_index_html(pack_data_bytes: bytes) -> bytes:
         '<li><a href="hitsound/">Hitsound Builder</a></li>'
         '<li><a href="meta.json">meta.json</a></li>'
         '<li><a href="pack-data.json">pack-data.json</a></li>'
+        '<li><a href="pack-data.json.sig">pack-data.json.sig</a></li>'
+        '<li><a href="public-key.txt">public-key.txt</a></li>'
         '<li><a href="pack-data.mirror.json">pack-data.mirror.json</a></li>'
         '<li><a href="enhanced.json">enhanced.json</a></li>'
         '<li><a href="manifest.json">manifest.json</a></li>'
@@ -91,6 +94,11 @@ def build_pages(
         if not src.is_file():
             raise PagesBuildError(f"Missing required data file: {src}")
         _copy_file(src, out_dir / name)
+        data_count += 1
+
+    sig_src = data_dir / "pack-data.json.sig"
+    if sig_src.is_file():
+        _copy_file(sig_src, out_dir / "pack-data.json.sig")
         data_count += 1
 
     enhanced_src = data_dir / "enhanced.json"

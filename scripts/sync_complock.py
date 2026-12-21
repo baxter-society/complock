@@ -10,6 +10,7 @@ size, CRC32, and SHA-256 prefix for immutable GitHub Release publishing.
 from __future__ import annotations
 
 import argparse
+import base64
 import copy
 import datetime as dt
 import hashlib
@@ -30,8 +31,15 @@ from typing import Any, Callable
 import vpk_patch
 
 SITE_ORIGIN = "https://deadlockconfig.com"
-USER_AGENT = "complock-mirror-sync"
+USER_AGENT = "baxter-society-shiv-mirror/1.0"
 SCHEMA_VERSION = 1
+
+PACK_FEED_PATH = "/docs/pack/pack-data.json"
+PACK_SIG_PATH = "/docs/pack/pack-data.json.sig"
+PINNED_PUBLIC_KEY_B64 = "H39tHmpMMh5GnB4Kg0EgEs2BAKlSdC2yOrdskMBzTsU="
+MAX_PACK_BYTES = 16 * 1024 * 1024
+MAX_SIG_BYTES = 4096
+DEFAULT_SIG_RETRY_DELAY_SECS = 305
 
 MAX_HTML_BYTES = 16 * 1024 * 1024
 MAX_ASSET_BYTES = 32 * 1024 * 1024
@@ -52,10 +60,6 @@ SEED_PAGES = [
     "/docs/privacy/",
 ]
 
-_PACK_DATA_RE = re.compile(
-    r'<script\b[^>]*\bid=["\']pack-data["\'][^>]*>(.*?)</script>',
-    re.DOTALL | re.IGNORECASE,
-)
 _CF_EMAIL_ANCHOR_RE = re.compile(
     r'<a\b[^>]*\bhref=["\']/cdn-cgi/l/email-protection#([0-9a-fA-F]+)["\'][^>]*>.*?</a>',
     re.DOTALL | re.IGNORECASE,
@@ -110,6 +114,144 @@ _STATIC_EXTS = frozenset(
 
 class SyncError(Exception):
     """Raised on any validation, fetch, or verification failure."""
+
+
+class SignatureVerificationError(SyncError):
+    """Raised when the detached Ed25519 signature over pack-data.json fails verification."""
+
+
+# RFC 8032 Ed25519 constants for zero-dependency signature verification.
+_ED25519_P = (1 << 255) - 19
+_ED25519_L = (1 << 252) + 27742317777372353535851937790883648493
+_ED25519_D = (-121665 * pow(121666, -1, _ED25519_P)) % _ED25519_P
+_ED25519_2D = (2 * _ED25519_D) % _ED25519_P
+_ED25519_I = pow(2, (_ED25519_P - 1) // 4, _ED25519_P)
+_ED25519_BY = (4 * pow(5, -1, _ED25519_P)) % _ED25519_P
+_ED25519_BX = 15112221349535400772501151409588531511454012693041857206046113283949847762202
+_ED25519_B = (_ED25519_BX, _ED25519_BY, 1, (_ED25519_BX * _ED25519_BY) % _ED25519_P)
+_ED25519_ID = (0, 1, 1, 0)
+
+
+def _ed_add(
+    p1: tuple[int, int, int, int], p2: tuple[int, int, int, int]
+) -> tuple[int, int, int, int]:
+    x1, y1, z1, t1 = p1
+    x2, y2, z2, t2 = p2
+    a = ((y1 - x1) * (y2 - x2)) % _ED25519_P
+    b = ((y1 + x1) * (y2 + x2)) % _ED25519_P
+    c = (t1 * _ED25519_2D * t2) % _ED25519_P
+    d = (2 * z1 * z2) % _ED25519_P
+    e = b - a
+    f = d - c
+    g = d + c
+    h = b + a
+    return (
+        (e * f) % _ED25519_P,
+        (g * h) % _ED25519_P,
+        (f * g) % _ED25519_P,
+        (e * h) % _ED25519_P,
+    )
+
+
+def _ed_mul(pt: tuple[int, int, int, int], scalar: int) -> tuple[int, int, int, int]:
+    res = _ED25519_ID
+    acc = pt
+    while scalar > 0:
+        if scalar & 1:
+            res = _ed_add(res, acc)
+        acc = _ed_add(acc, acc)
+        scalar >>= 1
+    return res
+
+
+def _ed_decode_point(raw: bytes) -> tuple[int, int, int, int] | None:
+    if len(raw) != 32:
+        return None
+    y = int.from_bytes(raw, "little")
+    sign = y >> 255
+    y &= (1 << 255) - 1
+    if y >= _ED25519_P:
+        return None
+    y2 = (y * y) % _ED25519_P
+    u = (y2 - 1) % _ED25519_P
+    v = (_ED25519_D * y2 + 1) % _ED25519_P
+    v3 = pow(v, 3, _ED25519_P)
+    v7 = (v3 * v3 * v) % _ED25519_P
+    x = (u * v3 * pow((u * v7) % _ED25519_P, (_ED25519_P - 5) // 8, _ED25519_P)) % _ED25519_P
+    vx2 = (v * x * x) % _ED25519_P
+    if vx2 != u:
+        if vx2 == (-u) % _ED25519_P:
+            x = (x * _ED25519_I) % _ED25519_P
+        else:
+            return None
+    if x == 0 and sign == 1:
+        return None
+    if (x & 1) != sign:
+        x = _ED25519_P - x
+    return (x, y, 1, (x * y) % _ED25519_P)
+
+
+def verify_ed25519_signature(pubkey: bytes, message: bytes, sig: bytes) -> bool:
+    """Verify an RFC 8032 Ed25519 signature over `message`."""
+    if len(pubkey) != 32 or len(sig) != 64:
+        return False
+    r_bytes = sig[:32]
+    s = int.from_bytes(sig[32:], "little")
+    if s >= _ED25519_L:
+        return False
+    a_pt = _ed_decode_point(pubkey)
+    r_pt = _ed_decode_point(r_bytes)
+    if a_pt is None or r_pt is None:
+        return False
+    k = int.from_bytes(hashlib.sha512(r_bytes + pubkey + message).digest(), "little") % _ED25519_L
+    lhs = _ed_mul(_ED25519_B, s)
+    rhs = _ed_add(r_pt, _ed_mul(a_pt, k))
+    return (
+        (lhs[0] * rhs[2] - rhs[0] * lhs[2]) % _ED25519_P == 0
+        and (lhs[1] * rhs[2] - rhs[1] * lhs[2]) % _ED25519_P == 0
+    )
+
+
+def decode_base64_exact(
+    raw: bytes,
+    *,
+    expected_len: int,
+    label: str,
+    exc_cls: type[SyncError] = SyncError,
+) -> bytes:
+    """Strictly decode Base64 bytes (ignoring outer whitespace) and enforce exact length."""
+    try:
+        decoded = base64.b64decode(raw.strip(), validate=True)
+    except Exception as err:
+        raise exc_cls(f"Invalid Base64 in {label}: {err}") from err
+    if len(decoded) != expected_len:
+        raise exc_cls(f"Invalid {label} length: got {len(decoded)} bytes, expected {expected_len}")
+    return decoded
+
+
+def verify_pack_signature(
+    pack_bytes: bytes,
+    sig_bytes: bytes,
+    *,
+    public_key_b64: str = PINNED_PUBLIC_KEY_B64,
+) -> None:
+    """Verify Base64 Ed25519 detached signature against exact raw `pack-data.json` bytes."""
+    pubkey = decode_base64_exact(
+        public_key_b64.encode("ascii"),
+        expected_len=32,
+        label="pinned public key",
+        exc_cls=SyncError,
+    )
+    sig = decode_base64_exact(
+        sig_bytes,
+        expected_len=64,
+        label="pack-data.json.sig",
+        exc_cls=SignatureVerificationError,
+    )
+    if not verify_ed25519_signature(pubkey, pack_bytes, sig):
+        raise SignatureVerificationError(
+            "Ed25519 signature verification failed for pack-data.json"
+        )
 
 
 class _SameOriginRedirectHandler(urllib.request.HTTPRedirectHandler):
@@ -251,20 +393,76 @@ def site_path_to_relpath(clean_path: str) -> Path:
     return Path(trimmed)
 
 
-def extract_pack_data_bytes(raw_html: bytes) -> tuple[bytes, dict[str, Any]]:
-    """Extract exact raw UTF-8 JSON from `<script id="pack-data">` and validate it."""
-    text = raw_html.decode("utf-8")
-    match = _PACK_DATA_RE.search(text)
-    if not match:
-        raise SyncError("Homepage contains no <script id='pack-data'> element")
-    raw_pack_str = match.group(1)
-    raw_pack_bytes = raw_pack_str.encode("utf-8")
+def resolve_part_url(raw_url: str) -> str:
+    """Resolve a part URL against `SITE_ORIGIN/` while enforcing same-origin HTTPS and clean path."""
+    if not isinstance(raw_url, str) or not raw_url:
+        raise SyncError(f"Empty or non-string part URL: {raw_url!r}")
+    if any(ord(ch) < 32 or ch.isspace() for ch in raw_url):
+        raise SyncError(f"Refused part URL with control/whitespace characters: {raw_url!r}")
+    if "\\" in raw_url:
+        raise SyncError(f"Refused part URL with backslash: {raw_url!r}")
+    raw_parsed = urllib.parse.urlsplit(raw_url)
+    if raw_parsed.username is not None or raw_parsed.password is not None:
+        raise SyncError(f"Refused part URL with userinfo: {raw_url!r}")
+    if raw_parsed.query or raw_parsed.fragment:
+        raise SyncError(f"Unexpected query/fragment in part URL: {raw_url!r}")
+    raw_segments = [seg for seg in raw_parsed.path.split("/") if seg]
+    if any(seg in (".", "..") for seg in raw_segments):
+        raise SyncError(f"Refused path traversal segment in part URL: {raw_url!r}")
+
+    resolved = urllib.parse.urljoin(f"{SITE_ORIGIN}/", raw_url)
+    parsed = urllib.parse.urlsplit(resolved)
+    origin = f"{parsed.scheme}://{parsed.netloc}".lower()
+    if parsed.scheme != "https" or origin != SITE_ORIGIN:
+        raise SyncError(f"Refused part URL outside {SITE_ORIGIN}: {raw_url!r}")
+    if parsed.username is not None or parsed.password is not None:
+        raise SyncError(f"Refused part URL with userinfo: {raw_url!r}")
+    if parsed.query or parsed.fragment:
+        raise SyncError(f"Unexpected query/fragment in part URL: {raw_url!r}")
+    clean_path = parsed.path
+    if not clean_path.startswith("/"):
+        raise SyncError(f"Refused resolved part path without leading slash: {raw_url!r}")
+    segments = [seg for seg in clean_path.split("/") if seg]
+    if any(seg in (".", "..") for seg in segments):
+        raise SyncError(f"Refused path traversal segment in part URL: {raw_url!r}")
+    return clean_path
+
+
+def fetch_verified_pack_feed(
+    fetch_fn: Callable[[str, int], bytes],
+    *,
+    public_key_b64: str = PINNED_PUBLIC_KEY_B64,
+    sig_retry_delay: float = DEFAULT_SIG_RETRY_DELAY_SECS,
+    sleep_fn: Callable[[float], None] = time.sleep,
+) -> tuple[bytes, bytes, dict[str, Any]]:
+    """Fetch `pack-data.json` + `.sig`, verify Ed25519 before parsing, retrying once on cache skew."""
+    last_err: SignatureVerificationError | None = None
+    for attempt in range(2):
+        raw_pack_bytes = fetch_fn(PACK_FEED_PATH, MAX_PACK_BYTES)
+        raw_sig_bytes = fetch_fn(PACK_SIG_PATH, MAX_SIG_BYTES)
+        try:
+            verify_pack_signature(raw_pack_bytes, raw_sig_bytes, public_key_b64=public_key_b64)
+            break
+        except SignatureVerificationError as err:
+            last_err = err
+            if attempt == 0:
+                print(
+                    f"warning: {err}; waiting {sig_retry_delay:g}s and re-fetching feed and signature",
+                    file=sys.stderr,
+                )
+                if sig_retry_delay > 0:
+                    sleep_fn(sig_retry_delay)
+            else:
+                raise
+    else:
+        raise last_err or SignatureVerificationError("Failed to verify pack-data.json")
+
     try:
-        parsed = json.loads(raw_pack_str)
-    except json.JSONDecodeError as err:
-        raise SyncError(f"Invalid pack-data JSON: {err}") from err
+        parsed = json.loads(raw_pack_bytes.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as err:
+        raise SyncError(f"Invalid verified pack-data JSON: {err}") from err
     validate_pack_data(parsed)
-    return raw_pack_bytes, parsed
+    return raw_pack_bytes, raw_sig_bytes, parsed
 
 
 def validate_pack_data(data: Any) -> None:
@@ -273,6 +471,9 @@ def validate_pack_data(data: Any) -> None:
     game = data.get("game")
     if not isinstance(game, str) or not game.isdigit():
         raise SyncError(f"pack-data.game must be digit string, got {game!r}")
+    revision = data.get("revision")
+    if not isinstance(revision, int) or isinstance(revision, bool) or revision <= 0:
+        raise SyncError(f"pack-data.revision must be a positive integer, got {revision!r}")
     gameinfo = data.get("gameinfo")
     if not isinstance(gameinfo, str) or not gameinfo.strip():
         raise SyncError("pack-data.gameinfo must be a non-empty string")
@@ -303,6 +504,7 @@ def collect_pack_parts(data: dict[str, Any]) -> list[dict[str, Any]]:
             size = part.get("size")
             csize = part.get("csize")
             crc = part.get("crc")
+            part_sha256 = part.get("sha256")
             raw_urls = part.get("url")
             if not isinstance(part_name, str) or not part_name:
                 raise SyncError(f"Missing part name in {pak_name}[{idx}]")
@@ -312,6 +514,9 @@ def collect_pack_parts(data: dict[str, Any]) -> list[dict[str, Any]]:
                 raise SyncError(f"Invalid csize for {pak_name}/{part_name}: {csize!r}")
             if not isinstance(crc, int) or isinstance(crc, bool) or crc < 0 or crc > 0xFFFFFFFF:
                 raise SyncError(f"Invalid crc for {pak_name}/{part_name}: {crc!r}")
+            if not isinstance(part_sha256, str) or len(part_sha256) != 64 or not _HEX_RE.match(part_sha256):
+                raise SyncError(f"Invalid sha256 for {pak_name}/{part_name}: {part_sha256!r}")
+            part_sha256 = part_sha256.lower()
             if isinstance(raw_urls, str):
                 urls = [raw_urls]
                 is_list = False
@@ -323,7 +528,7 @@ def collect_pack_parts(data: dict[str, Any]) -> list[dict[str, Any]]:
 
             pieces: list[dict[str, str]] = []
             for url in urls:
-                _, clean_url = validate_site_rel_url(url, allow_query=False)
+                clean_url = resolve_part_url(url)
                 filename = clean_url.rsplit("/", 1)[-1]
                 if not filename or filename in (".", "..") or "/" in filename or "\\" in filename:
                     raise SyncError(f"Unsafe part filename in {clean_url!r}")
@@ -342,6 +547,7 @@ def collect_pack_parts(data: dict[str, Any]) -> list[dict[str, Any]]:
                     "size": size,
                     "csize": csize,
                     "crc": crc,
+                    "sha256": part_sha256,
                     "urls_is_list": is_list,
                     "pieces": pieces,
                 }
@@ -355,9 +561,10 @@ def verify_part_pieces(
     expected_size: int,
     expected_csize: int,
     expected_crc: int,
+    expected_sha256: str | None = None,
     first_url: str,
 ) -> tuple[str, list[dict[str, Any]]]:
-    """Verify compressed piece sizes, raw deflate VPK payload, CRC32, and SHA-256 prefix."""
+    """Verify compressed piece sizes, raw deflate VPK payload, CRC32, SHA-256, and prefix."""
     if not piece_paths:
         raise SyncError("No piece files provided")
 
@@ -440,6 +647,10 @@ def verify_part_pieces(
         )
 
     uncompressed_digest = uncompressed_sha.hexdigest().lower()
+    if expected_sha256 is not None and uncompressed_digest != expected_sha256.lower():
+        raise SyncError(
+            f"Uncompressed SHA-256 mismatch for {first_url}: got {uncompressed_digest}, expected {expected_sha256.lower()}"
+        )
     want_prefix = url_sha_prefix(first_url)
     if want_prefix is not None and not uncompressed_digest.startswith(want_prefix):
         raise SyncError(
@@ -722,6 +933,7 @@ def _parts_match_previous(
             p["size"],
             p["csize"],
             p["crc"],
+            p["sha256"],
             tuple(piece["source_url"] for piece in p["pieces"]),
         )
 
@@ -733,6 +945,7 @@ def _parts_match_previous(
             p.get("size"),
             p.get("csize"),
             p.get("crc"),
+            p.get("uncompressed_sha256"),
             tuple(piece.get("source_url") for piece in pieces),
         )
 
@@ -869,6 +1082,9 @@ def sync_mirror(
     fetched_date: str | None = None,
     force_download: bool = False,
     force_release: bool = False,
+    public_key_b64: str = PINNED_PUBLIC_KEY_B64,
+    sig_retry_delay: float = DEFAULT_SIG_RETRY_DELAY_SECS,
+    sleep_fn: Callable[[float], None] = time.sleep,
     fetch_fn: Callable[[str, int], bytes] | None = None,
     download_fn: Callable[[str, Path, int], None] | None = None,
 ) -> dict[str, Any]:
@@ -897,11 +1113,30 @@ def sync_mirror(
     prev_meta = _load_json_if_exists(data_dir / "meta.json")
     prev_manifest = _load_json_if_exists(data_dir / "manifest.json")
     prev_enhanced = _load_json_if_exists(data_dir / "enhanced.json")
+    prev_pack = _load_json_if_exists(data_dir / "pack-data.json")
 
-    homepage_raw = active_fetch("/", MAX_HTML_BYTES)
-    raw_pack_bytes, pack_data = extract_pack_data_bytes(homepage_raw)
+    raw_pack_bytes, raw_sig_bytes, pack_data = fetch_verified_pack_feed(
+        active_fetch,
+        public_key_b64=public_key_b64,
+        sig_retry_delay=sig_retry_delay,
+        sleep_fn=sleep_fn,
+    )
     source_sha256 = sha256_hex(raw_pack_bytes)
     game = pack_data["game"]
+    revision = pack_data["revision"]
+    sig_out_bytes: bytes | None = raw_sig_bytes
+
+    prev_revision: Any = None
+    if prev_meta is not None and "revision" in prev_meta:
+        prev_revision = prev_meta.get("revision")
+    elif prev_pack is not None and "revision" in prev_pack:
+        prev_revision = prev_pack.get("revision")
+    if isinstance(prev_revision, int) and not isinstance(prev_revision, bool) and revision < prev_revision:
+        raise SyncError(
+            f"Refused older pack-data revision {revision} < previous {prev_revision}"
+        )
+
+    homepage_raw = active_fetch("/", MAX_HTML_BYTES)
 
     collected_parts = collect_pack_parts(pack_data)
     enhanced_unchanged = (not enhanced_active and prev_enhanced is None) or (
@@ -944,6 +1179,7 @@ def sync_mirror(
                     pack_data, separators=(",", ":"), ensure_ascii=False
                 ).encode("utf-8")
                 source_sha256 = sha256_hex(raw_pack_bytes)
+                sig_out_bytes = None
                 collected_parts = collect_pack_parts(pack_data)
 
         piece_digests: list[tuple[str, str]] = []
@@ -955,6 +1191,7 @@ def sync_mirror(
                 expected_size=part["size"],
                 expected_csize=part["csize"],
                 expected_crc=part["crc"],
+                expected_sha256=part["sha256"],
                 first_url=part["pieces"][0]["source_url"],
             )
             for rec in piece_records:
@@ -991,6 +1228,7 @@ def sync_mirror(
                     expected_size=part["size"],
                     expected_csize=part["csize"],
                     expected_crc=part["crc"],
+                    expected_sha256=part["uncompressed_sha256"],
                     first_url=part["pieces"][0]["source_url"],
                 )
                 if uncompressed_sha != part["uncompressed_sha256"]:
@@ -1060,11 +1298,14 @@ def sync_mirror(
     options_bytes = (json.dumps(options_obj, indent=1, ensure_ascii=False) + "\n").encode("utf-8")
     gameinfo_bytes = pack_data["gameinfo"].encode("utf-8")
 
+    public_key_bytes = public_key_b64.strip().encode("ascii")
+
     meta_obj = {
         "schema": SCHEMA_VERSION,
         "game": game,
+        "revision": revision,
         "fetched": preserved_fetched,
-        "source": f"{SITE_ORIGIN}/",
+        "source": f"{SITE_ORIGIN}{PACK_FEED_PATH}",
         "source_sha256": source_sha256,
         "mirror_repo": mirror_repo,
         "release_tag": release_tag,
@@ -1074,8 +1315,9 @@ def sync_mirror(
     manifest_obj = {
         "schema": SCHEMA_VERSION,
         "game": game,
+        "revision": revision,
         "fetched": preserved_fetched,
-        "source": f"{SITE_ORIGIN}/",
+        "source": f"{SITE_ORIGIN}{PACK_FEED_PATH}",
         "source_sha256": source_sha256,
         "mirror_repo": mirror_repo,
         "release_tag": release_tag,
@@ -1096,6 +1338,7 @@ def sync_mirror(
         ("options.json", sha256_hex(options_bytes)),
         ("pack-data.json", source_sha256),
         ("pack-data.mirror.json", sha256_hex(mirror_pack_bytes)),
+        ("public-key.txt", sha256_hex(public_key_bytes)),
     ]
     for part in manifest_parts:
         for piece in part["pieces"]:
@@ -1104,11 +1347,15 @@ def sync_mirror(
     write_files: list[tuple[str, bytes]] = [
         ("pack-data.json", raw_pack_bytes),
         ("pack-data.mirror.json", mirror_pack_bytes),
+        ("public-key.txt", public_key_bytes),
         ("options.json", options_bytes),
         ("gameinfo.gi", gameinfo_bytes),
         ("meta.json", meta_bytes),
         ("manifest.json", manifest_bytes),
     ]
+    if sig_out_bytes is not None:
+        sum_entries.append(("pack-data.json.sig", sha256_hex(sig_out_bytes)))
+        write_files.append(("pack-data.json.sig", sig_out_bytes))
     if enhanced_obj is not None:
         enhanced_bytes = (json.dumps(enhanced_obj, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
         sum_entries.append(("enhanced.json", sha256_hex(enhanced_bytes)))
@@ -1125,6 +1372,9 @@ def sync_mirror(
     for rel_name, payload in write_files:
         if write_atomic(data_dir / rel_name, payload):
             data_changed = True
+    if sig_out_bytes is None and (data_dir / "pack-data.json.sig").is_file():
+        (data_dir / "pack-data.json.sig").unlink()
+        data_changed = True
     if enhanced_obj is None and (data_dir / "enhanced.json").is_file():
         (data_dir / "enhanced.json").unlink()
         data_changed = True
@@ -1133,6 +1383,7 @@ def sync_mirror(
 
     return {
         "game": game,
+        "revision": revision,
         "release_tag": release_tag,
         "release_needed": release_needed,
         "source_sha256": source_sha256,
@@ -1145,13 +1396,19 @@ def sync_mirror(
     }
 
 
-def verify_mirror(*, repo_dir: Path, parts_dir: Path | None = None) -> dict[str, Any]:
-    """Verify consistency of `data/`, `SHA256SUMS`, `site/`, and optionally `.z` binaries."""
+def verify_mirror(
+    *,
+    repo_dir: Path,
+    parts_dir: Path | None = None,
+    public_key_b64: str = PINNED_PUBLIC_KEY_B64,
+) -> dict[str, Any]:
+    """Verify consistency of `data/`, signature, `SHA256SUMS`, `site/`, and optionally `.z` binaries."""
     data_dir = repo_dir / "data"
     site_dir = repo_dir / "site"
     required = [
         "pack-data.json",
         "pack-data.mirror.json",
+        "public-key.txt",
         "options.json",
         "gameinfo.gi",
         "meta.json",
@@ -1163,6 +1420,17 @@ def verify_mirror(*, repo_dir: Path, parts_dir: Path | None = None) -> dict[str,
             raise SyncError(f"Missing required data file: {data_dir / name}")
 
     raw_pack_bytes = (data_dir / "pack-data.json").read_bytes()
+    pub_key_text = (data_dir / "public-key.txt").read_text(encoding="utf-8").strip()
+    if pub_key_text != public_key_b64.strip():
+        raise SyncError("data/public-key.txt does not match pinned public key")
+
+    sig_path = data_dir / "pack-data.json.sig"
+    has_sig = sig_path.is_file()
+    if has_sig:
+        verify_pack_signature(raw_pack_bytes, sig_path.read_bytes(), public_key_b64=public_key_b64)
+    elif not vpk_patch.has_active_patches(repo_dir / "patches"):
+        raise SyncError(f"Missing required data file: {sig_path}")
+
     pack_data = json.loads(raw_pack_bytes.decode("utf-8"))
     validate_pack_data(pack_data)
 
@@ -1178,6 +1446,8 @@ def verify_mirror(*, repo_dir: Path, parts_dir: Path | None = None) -> dict[str,
         raise SyncError("source_sha256 mismatch across pack-data.json, meta.json, and manifest.json")
     if meta.get("game") != pack_data["game"] or manifest.get("game") != pack_data["game"]:
         raise SyncError("game build mismatch across pack-data.json, meta.json, and manifest.json")
+    if meta.get("revision") != pack_data["revision"] or manifest.get("revision") != pack_data["revision"]:
+        raise SyncError("revision mismatch across pack-data.json, meta.json, and manifest.json")
     if meta.get("release_tag") != manifest.get("release_tag"):
         raise SyncError("release_tag mismatch between meta.json and manifest.json")
     if gameinfo_text != pack_data["gameinfo"]:
@@ -1202,7 +1472,18 @@ def verify_mirror(*, repo_dir: Path, parts_dir: Path | None = None) -> dict[str,
             raise SyncError(f"Malformed SHA256SUMS line: {line!r}")
         sums_map[parts[1]] = parts[0]
 
-    for fname in ["pack-data.json", "pack-data.mirror.json", "options.json", "gameinfo.gi", "meta.json", "manifest.json"]:
+    sum_checked_files = [
+        "pack-data.json",
+        "pack-data.mirror.json",
+        "public-key.txt",
+        "options.json",
+        "gameinfo.gi",
+        "meta.json",
+        "manifest.json",
+    ]
+    if has_sig:
+        sum_checked_files.append("pack-data.json.sig")
+    for fname in sum_checked_files:
         actual = sha256_file(data_dir / fname)
         if sums_map.get(fname) != actual:
             raise SyncError(f"SHA256SUMS mismatch for {fname}")
@@ -1211,9 +1492,14 @@ def verify_mirror(*, repo_dir: Path, parts_dir: Path | None = None) -> dict[str,
     collected = collect_pack_parts(pack_data)
     if len(manifest_parts) != len(collected):
         raise SyncError("manifest.json parts count does not match pack-data.json")
+    collected_by_key = {(p["pak"], p["name"]): p for p in collected}
 
     piece_digests: list[tuple[str, str]] = []
     for part in manifest_parts:
+        key = (part.get("pak"), part.get("name"))
+        expected_part = collected_by_key.get(key)
+        if expected_part is None or part.get("uncompressed_sha256") != expected_part["sha256"]:
+            raise SyncError(f"manifest.json uncompressed_sha256 mismatch for {key!r}")
         for piece in part.get("pieces", []):
             fname = piece["filename"]
             if sums_map.get(fname) != piece["sha256"]:
@@ -1271,6 +1557,7 @@ def verify_mirror(*, repo_dir: Path, parts_dir: Path | None = None) -> dict[str,
                 expected_size=part["size"],
                 expected_csize=part["csize"],
                 expected_crc=part["crc"],
+                expected_sha256=part["uncompressed_sha256"],
                 first_url=part["pieces"][0]["source_url"],
             )
             if uncompressed_sha != part["uncompressed_sha256"]:
@@ -1288,6 +1575,7 @@ def verify_mirror(*, repo_dir: Path, parts_dir: Path | None = None) -> dict[str,
                         expected_size=part["size"],
                         expected_csize=part["csize"],
                         expected_crc=part["crc"],
+                        expected_sha256=part["uncompressed_sha256"],
                         first_url=part["pieces"][0]["source_url"],
                     )
                     if uncompressed_sha != part["uncompressed_sha256"]:
@@ -1303,6 +1591,7 @@ def verify_mirror(*, repo_dir: Path, parts_dir: Path | None = None) -> dict[str,
 
     return {
         "game": meta["game"],
+        "revision": pack_data["revision"],
         "release_tag": meta["release_tag"],
         "site_file_count": len(site_files),
         "verified_parts": verified_parts,
@@ -1333,6 +1622,7 @@ def main(argv: list[str] | None = None) -> int:
     sync_p.add_argument("--fetched-date")
     sync_p.add_argument("--force-download", action="store_true")
     sync_p.add_argument("--force-release", action="store_true")
+    sync_p.add_argument("--sig-retry-delay", type=float, default=DEFAULT_SIG_RETRY_DELAY_SECS)
     sync_p.add_argument("--github-output")
 
     ver_p = sub.add_parser("verify", help="Verify mirrored data/, site/, and optional .z parts")
@@ -1350,6 +1640,7 @@ def main(argv: list[str] | None = None) -> int:
                 fetched_date=args.fetched_date,
                 force_download=args.force_download,
                 force_release=args.force_release,
+                sig_retry_delay=args.sig_retry_delay,
             )
             if args.github_output:
                 _write_github_output(Path(args.github_output), res)
