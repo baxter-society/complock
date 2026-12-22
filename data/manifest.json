@@ -1,62 +1,62 @@
 {
   "schema": 1,
   "game": "6860",
-  "revision": 322000001,
-  "fetched": "2026-12-21",
+  "revision": 325000001,
+  "fetched": "2026-12-22",
   "source": "https://deadlockconfig.com/docs/pack/pack-data.json",
-  "source_sha256": "421c9d291b69f2397370e1f92577357d1e21499926852f7b4cc25371de09ed3a",
+  "source_sha256": "8d10169695835db1b6bd2a76ab6a0c55e19c1338f5ef5207d5830235329ce769",
   "mirror_repo": "baxter-society/complock",
-  "release_tag": "packs-b6860-6b65ca4f",
-  "parts_sha256": "6b65ca4fbf398679ef872b3cfe81a8c5b930be178f97d92145cc7c66c058dc0d",
+  "release_tag": "packs-b6860-4dc14f43",
+  "parts_sha256": "4dc14f43e5ea4dc88ee69b7ec1bc9faf590051251688acf6fa0e59a979d7e192",
   "parts": [
     {
       "pak": "hud.vpk",
       "name": "pak01_dir.vpk",
-      "size": 5910212,
-      "csize": 854956,
-      "crc": 3323837160,
-      "uncompressed_sha256": "8dd6e9da8910f62e12d6b7f409626f45c8cbe4ff8972530859ed972611c729db",
+      "size": 5919237,
+      "csize": 856206,
+      "crc": 2987970771,
+      "uncompressed_sha256": "d99201ba27f256f150a873d8152cda173486a35f9c2c9dcbccf672b594c976a4",
       "pieces": [
         {
-          "source_url": "/dl/pack/hud.8dd6e9da89.z",
-          "filename": "hud.8dd6e9da89.z",
-          "size": 854956,
-          "sha256": "9c60a6c1f105b03f5e779e74bc75534fe33b780313b9469d6392b6bf2933eeec",
-          "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-6b65ca4f/hud.8dd6e9da89.z"
+          "source_url": "/dl/pack/hud.d99201ba27.z",
+          "filename": "hud.d99201ba27.z",
+          "size": 856206,
+          "sha256": "6762dd59ccf6107edc57d03a8acb3ec683dce05f62c7feb1c5b0576369ae7eba",
+          "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-4dc14f43/hud.d99201ba27.z"
         }
       ]
     },
     {
       "pak": "hud_nodamage.vpk",
       "name": "pak01_dir.vpk",
-      "size": 5911608,
-      "csize": 855288,
-      "crc": 2752477721,
-      "uncompressed_sha256": "23087529a55a55084d72fd5e68da1d86eb3ea1dd5a142f26777093e6d05049aa",
+      "size": 5920633,
+      "csize": 856522,
+      "crc": 664592827,
+      "uncompressed_sha256": "85a594b4c410550103a572d5ac299d510a09178d658a966d6938f0b5f8c6cd99",
       "pieces": [
         {
-          "source_url": "/dl/pack/hud_nodamage.23087529a5.z",
-          "filename": "hud_nodamage.23087529a5.z",
-          "size": 855288,
-          "sha256": "35682deeaeeef61e37515597bb9b9b52f48cf8047a4b99407fd1b284a33408b7",
-          "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-6b65ca4f/hud_nodamage.23087529a5.z"
+          "source_url": "/dl/pack/hud_nodamage.85a594b4c4.z",
+          "filename": "hud_nodamage.85a594b4c4.z",
+          "size": 856522,
+          "sha256": "24989fe86f42e3c4374066c06ce9f04e238026eed4885f0de028a1a81ff7bc97",
+          "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-4dc14f43/hud_nodamage.85a594b4c4.z"
         }
       ]
     },
     {
       "pak": "hud_vanilla.vpk",
       "name": "pak01_dir.vpk",
-      "size": 5910526,
-      "csize": 855094,
-      "crc": 621933317,
-      "uncompressed_sha256": "b2314d854189ab4669c7b907ef1cd676ddbf7061248d67f79249d7ad74608cb3",
+      "size": 5919551,
+      "csize": 856329,
+      "crc": 3907257884,
+      "uncompressed_sha256": "644fb05c61770a2ef27b95cec6ac8c6e76c269866380e0ede693be181581028f",
       "pieces": [
         {
-          "source_url": "/dl/pack/hud_vanilla.b2314d8541.z",
-          "filename": "hud_vanilla.b2314d8541.z",
-          "size": 855094,
-          "sha256": "d22b527efa42dc9b46f5de7708d79db55b41c9f767bc98b8033d393f4b588f2d",
-          "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-6b65ca4f/hud_vanilla.b2314d8541.z"
+          "source_url": "/dl/pack/hud_vanilla.644fb05c61.z",
+          "filename": "hud_vanilla.644fb05c61.z",
+          "size": 856329,
+          "sha256": "a7ebc5b30ee0515bedce7c40d0ad906ddde18c7db5a488fd1423e393542b59d2",
+          "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-4dc14f43/hud_vanilla.644fb05c61.z"
         }
       ]
     },
@@ -73,7 +73,7 @@
           "filename": "soundcap.af99a150bd.z",
           "size": 7611,
           "sha256": "e2695868885fdb03a0b97be7bb550dbf5d88edc6c82b62723562b8fa910f8891",
-          "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-6b65ca4f/soundcap.af99a150bd.z"
+          "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-4dc14f43/soundcap.af99a150bd.z"
         }
       ]
     },
@@ -90,7 +90,7 @@
           "filename": "particlepruning_stocktracers.fd2a06beb7.z",
           "size": 2818436,
           "sha256": "0db5bbe5ec37229301ec84616f0a0b156f732f2c74612941f0f9ccca2fd1ba3b",
-          "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-6b65ca4f/particlepruning_stocktracers.fd2a06beb7.z"
+          "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-4dc14f43/particlepruning_stocktracers.fd2a06beb7.z"
         }
       ]
     },
@@ -107,7 +107,7 @@
           "filename": "particlepruning.3848b0e509.z",
           "size": 3526214,
           "sha256": "ce4ad5fe211cb0f92ced9559035a4da7daf0b2d1e89081a5bf794d6baae2130c",
-          "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-6b65ca4f/particlepruning.3848b0e509.z"
+          "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-4dc14f43/particlepruning.3848b0e509.z"
         }
       ]
     },
@@ -124,7 +124,7 @@
           "filename": "lowdetailmap.0cf44eaf24.z",
           "size": 13456428,
           "sha256": "68af4b63ae1a5915456bf457144827c47c5fa9fe99c8ec189575523c6fa6e325",
-          "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-6b65ca4f/lowdetailmap.0cf44eaf24.z"
+          "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-4dc14f43/lowdetailmap.0cf44eaf24.z"
         }
       ]
     },
@@ -141,7 +141,7 @@
           "filename": "brighterlighting.ce005dc32d.z",
           "size": 32867,
           "sha256": "88adb46655dec7bd4fff993c4672d49a53953adbb0f2bac4d617a8b88d118661",
-          "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-6b65ca4f/brighterlighting.ce005dc32d.z"
+          "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-4dc14f43/brighterlighting.ce005dc32d.z"
         }
       ]
     },
@@ -158,14 +158,14 @@
           "filename": "nocloth_dir.59db67fa53.0.z",
           "size": 54428755,
           "sha256": "962d580996a543eb5072827678fe1edac5ba1905b02264345389ce525cfaea6f",
-          "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-6b65ca4f/nocloth_dir.59db67fa53.0.z"
+          "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-4dc14f43/nocloth_dir.59db67fa53.0.z"
         },
         {
           "source_url": "/dl/pack/nocloth_dir.59db67fa53.1.z",
           "filename": "nocloth_dir.59db67fa53.1.z",
           "size": 54428754,
           "sha256": "0981ef80585de7e4e6d96426e466db2a7be50874899f35cc04813a630c83983a",
-          "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-6b65ca4f/nocloth_dir.59db67fa53.1.z"
+          "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-4dc14f43/nocloth_dir.59db67fa53.1.z"
         }
       ]
     },
@@ -182,14 +182,14 @@
           "filename": "hpbars.2e75dc886a.z",
           "size": 6878,
           "sha256": "93917def8b73cc3f02d04c8162630204180c529e4d1dfc7e29eede44857c8634",
-          "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-6b65ca4f/hpbars.2e75dc886a.z"
+          "release_url": "https://github.com/baxter-society/complock/releases/download/packs-b6860-4dc14f43/hpbars.2e75dc886a.z"
         }
       ]
     }
   ],
   "site": {
     "file_count": 153,
-    "total_bytes": 15353583,
-    "tree_sha256": "2776d6d3c1c55759a029cff81e8b32cdc417dffc87ee280a148d84c45ce8257e"
+    "total_bytes": 15353770,
+    "tree_sha256": "8d38a486f200e248ed2e545a8dec46d4b8bffac0fb7c79784a971c5beaceae7e"
   }
 }

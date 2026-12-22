@@ -60,29 +60,32 @@
 
 <section class="cl" aria-label="Releases">
 <ol class="cl-rels">
-<li class="cl-rel latest" id="cl-2026-12-11">
-<div class="cl-when"><time datetime="2026-12-11">11 Dec 2026</time><span class="cl-latest">Latest</span></div>
+<li class="cl-rel latest" id="cl-2026-12-22">
+<div class="cl-when"><time datetime="2026-12-22">22 Dec 2026</time><span class="cl-latest">Latest</span></div>
+<div class="cl-body">
+<h2>HUD++ broker hotfix</h2>
+<p class="cl-sum">Updated all three HUD++ versions for Deadlock build 6938 and the Christmas Broker.</p>
+<article class="cl-change" id="cl-2026-12-22-hud">
+<header><div><p class="cl-mod">HUD++</p><h3>Game build 6938</h3></div></header>
+<p class="cl-lead">Restored the hideout progress bar and added the Christmas Broker shop tab, minimap notices and fifth active item slot.</p>
+<ul class="pk-points">
+<li>The alternate hideout action includes <code>#HideoutAltInteractProgress</code>.</li>
+<li>Broker icons on the minimap brighten and animate when an offer is available.</li>
+<li>The shop includes the Broker&#x27;s availability messages and purchase override list.</li>
+<li>Both active item rows now show up to five slots.</li>
+</ul>
+</article>
+</div>
+</li>
+<li class="cl-rel" id="cl-2026-12-11">
+<div class="cl-when"><time datetime="2026-12-11">11 Dec 2026</time></div>
 <div class="cl-body">
 <h2>No snow, no model shading</h2>
 <p class="cl-sum">Low detail map turns the map&#x27;s seasonal snow off: no snow cover, no footprints or trails, no falling snow. No Cloth removes model shading.</p>
-<article class="cl-change" id="cl-2026-12-11-lowdetailmap">
-<header><div><p class="cl-mod">Low detail map</p><h3>No snow cover, no snow trails</h3></div></header>
-<p class="cl-lead">The snow cover is off (<code>materials/dev/citadel_snow</code> with its coverage at 0), and footprints, slides and abilities leave no marks (the snow stencils are blank).</p>
-<ul class="pk-points">
-<li><code>g_flSlope</code> 50 to 0, <code>g_flWallSlope</code> 65 to 0, <code>g_flWallAngle</code> 2 to 0, <code>g_flMaxHeight</code> 4932 to 0.</li>
-<li><code>F_GLINTS</code> and <code>F_OVERLAY</code> off.</li>
-<li>The seven stencils in <code>materials/dev/snow</code> are white: nothing is pressed into the snow.</li>
-<li>Falling snow off since 10 Dec.</li>
+<ul class="cl-lines">
+<li id="cl-2026-12-11-lowdetailmap"><b>Low detail map</b> The snow cover is off (<code>materials/dev/citadel_snow</code> with its coverage at 0), and footprints, slides and abilities leave no marks (the snow stencils are blank).</li>
+<li id="cl-2026-12-11-cloth"><b>Cloth simulation off</b> No Cloth removes model shading on heroes, NPCs and props.</li>
 </ul>
-</article>
-<article class="cl-change" id="cl-2026-12-11-cloth">
-<header><div><p class="cl-mod">Cloth simulation off</p><h3>Removes model shading</h3></div></header>
-<p class="cl-lead">No Cloth removes model shading on heroes, NPCs and props.</p>
-<ul class="pk-points">
-<li>931 hero, NPC and prop materials.</li>
-<li>Rebuilt on game build 6909.</li>
-</ul>
-</article>
 </div>
 </li>
 <li class="cl-rel" id="cl-2026-12-10">
